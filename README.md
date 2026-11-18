@@ -51,6 +51,10 @@ doc/README                                  设计文档（待填）
 - [ ] 治疗物品与手术流程
 - [ ] 医疗界面（`dialog` / Boss 栏提示）
 
+## 文档
+
+- [`doc/github-upload.md`](doc/github-upload.md) — 手动把本项目发布到 GitHub 的完整流程、日常提交推送与常见问题
+
 ## 说明
 
 机制部分尚未开始，后续补充。
