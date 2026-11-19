@@ -1,0 +1,13 @@
+## 撕裂 · 轻伤 · 腿部落点（taken 0.5–1.999）
+## 落点范围：左腿 50% / 右腿 50%
+## 掷出部位后交给该部位的单元函数写入严重度
+
+## 先撤销自己，保证下一次同档伤害还能再次触发
+advancement revoke @s only hardtrauma:hurt/lac/leg/light
+
+## 本包自己造成的伤害（失血扣血）不参与致伤，用 ht.internal 标记排除
+execute if entity @s[tag=ht.internal] run return 0
+
+execute store result score #roll ht.const run random value 1..100
+execute if score #roll ht.const matches 1..50 run function hardtrauma:hurt/ll/lac/light
+execute if score #roll ht.const matches 51..100 run function hardtrauma:hurt/lr/lac/light

@@ -10,6 +10,13 @@ execute if entity @s[tag=ht.mod] run attribute @s minecraft:max_health modifier 
 execute if entity @s[tag=ht.mod] run attribute @s minecraft:max_health modifier remove hardtrauma:inf
 tag @s remove ht.mod
 attribute @s minecraft:max_health base reset
+
+## 内出血伴随状态复位：三条属性修饰器一并摘掉（死亡后不会自然过期）
+execute if entity @s[tag=ht.mod.ibl] run attribute @s minecraft:attack_damage modifier remove hardtrauma:ibl_weak
+execute if entity @s[tag=ht.mod.ibl] run attribute @s minecraft:movement_speed modifier remove hardtrauma:ibl_slow
+execute if entity @s[tag=ht.mod.ibl] run attribute @s minecraft:jump_strength modifier remove hardtrauma:ibl_jump
+tag @s remove ht.mod.ibl
+
 scoreboard players set @s ht.cache.ibl -1
 scoreboard players set @s ht.cache.inf -1
 

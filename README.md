@@ -41,12 +41,13 @@ data/hardtrauma/function/                    函数
   second.mcfunction                          每秒：出血结算、判死、冷却
   unload.mcfunction                          卸载：清空全部全局状态
   player/  recalc/  bleed/  hurt/  item/  debug/  分组子函数
+                                                  hurt/<伤型>/<区域>/<档>：36 个落点分发
                                                   hurt/<部位>/<伤型>/<档>：72 个致伤单元
 data/hardtrauma/advancement/                 触发器（受伤分档、物品使用）
-data/hardtrauma/advancement/hurt/            致伤进度（伤型 × 伤害档，12 个）
+data/hardtrauma/advancement/hurt/            致伤进度（伤型 × 区域 × 伤害档，36 个）
 data/hardtrauma/damage_type/bleeding.json    失血伤害类型
 data/hardtrauma/dialog/bandage.json           绷带的部位选择弹窗（multi_action）
-data/hardtrauma/tags/damage_type/            伤型归类：blunt / laceration / burn
+data/hardtrauma/tags/damage_type/hit/        伤型 × 区域归类：<伤型>_<区域>，9 条
 data/hardtrauma/loot_table/items/            物品样本（权威定义）
 data/hardtrauma/recipe/bandage.json          绷带配方
 data/minecraft/tags/function/                挂载 load / tick / unload

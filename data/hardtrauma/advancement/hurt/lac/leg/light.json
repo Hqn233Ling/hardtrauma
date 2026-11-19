@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "hurt": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "hardtrauma:hit/lac_leg",
+                "expected": true
+              }
+            ]
+          },
+          "taken": {
+            "min": 0.5,
+            "max": 1.999
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:hurt/lac/leg/light"
+  }
+}

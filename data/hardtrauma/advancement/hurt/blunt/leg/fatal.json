@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "hurt": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "hardtrauma:hit/blunt_leg",
+                "expected": true
+              }
+            ]
+          },
+          "taken": {
+            "min": 10
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:hurt/blunt/leg/fatal"
+  }
+}

@@ -1,0 +1,17 @@
+## 烧伤 · 中伤 · 全身落点（taken 2.0–4.999）
+## 落点范围：头 16% / 躯干 28% / 左臂 10% / 右臂 10% / 左腿 18% / 右腿 18%
+## 掷出部位后交给该部位的单元函数写入严重度
+
+## 先撤销自己，保证下一次同档伤害还能再次触发
+advancement revoke @s only hardtrauma:hurt/burn/full/medium
+
+## 本包自己造成的伤害（失血扣血）不参与致伤，用 ht.internal 标记排除
+execute if entity @s[tag=ht.internal] run return 0
+
+execute store result score #roll ht.const run random value 1..100
+execute if score #roll ht.const matches 1..16 run function hardtrauma:hurt/hd/burn/medium
+execute if score #roll ht.const matches 17..44 run function hardtrauma:hurt/ts/burn/medium
+execute if score #roll ht.const matches 45..54 run function hardtrauma:hurt/al/burn/medium
+execute if score #roll ht.const matches 55..64 run function hardtrauma:hurt/ar/burn/medium
+execute if score #roll ht.const matches 65..82 run function hardtrauma:hurt/ll/burn/medium
+execute if score #roll ht.const matches 83..100 run function hardtrauma:hurt/lr/burn/medium

@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "hurt": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "hardtrauma:hit/blunt_upper",
+                "expected": true
+              }
+            ]
+          },
+          "taken": {
+            "min": 5,
+            "max": 9.999
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:hurt/blunt/upper/heavy"
+  }
+}

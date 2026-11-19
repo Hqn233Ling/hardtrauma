@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:in_fire",
+    "minecraft:on_fire",
+    "minecraft:lava",
+    "minecraft:sulfur_cube_hot",
+    "minecraft:lightning_bolt"
+  ]
+}

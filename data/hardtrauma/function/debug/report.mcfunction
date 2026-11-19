@@ -67,8 +67,8 @@ execute unless score #di ht.const = @s ht.max.cache run tellraw @s [{"text":"!! 
 ## ---- 症状阈值预览（按公式复述，不读实体效果）----
 tellraw @s [{"text":"──── 症状阈值 ────","color":"aqua"}]
 execute if score #sum ht.const matches ..29 run tellraw @s [{"text":"内出血 < 30：无","color":"dark_gray"}]
-execute if score #sum ht.const matches 30..69 run tellraw @s [{"text":"内出血 30–69：虚弱 I + 缓慢 I","color":"yellow"}]
-execute if score #sum ht.const matches 70.. run tellraw @s [{"text":"内出血 ≥ 70：虚弱 II + 缓慢 II","color":"red"}]
+execute if score #sum ht.const matches 30..69 run tellraw @s [{"text":"内出血 30–69：攻击力 −4、移速 −15%、跳跃 −15%","color":"yellow"}]
+execute if score #sum ht.const matches 70.. run tellraw @s [{"text":"内出血 ≥ 70：攻击力 −8、移速 −30%、跳跃 −30%","color":"red"}]
 execute if score #q ht.const matches ..29 run tellraw @s [{"text":"感染 < 30：无","color":"dark_gray"}]
 execute if score #q ht.const matches 30..69 run tellraw @s [{"text":"感染 30–69：反胃 + 中毒 I","color":"yellow"}]
 execute if score #q ht.const matches 70.. run tellraw @s [{"text":"感染 ≥ 70：反胃 + 中毒 II","color":"red"}]

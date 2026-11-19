@@ -1,0 +1,15 @@
+## 钝器 · 致命伤 · 上半身落点（taken 10.0–∞）
+## 落点范围：头 20% / 躯干 40% / 左臂 20% / 右臂 20%
+## 掷出部位后交给该部位的单元函数写入严重度
+
+## 先撤销自己，保证下一次同档伤害还能再次触发
+advancement revoke @s only hardtrauma:hurt/blunt/upper/fatal
+
+## 本包自己造成的伤害（失血扣血）不参与致伤，用 ht.internal 标记排除
+execute if entity @s[tag=ht.internal] run return 0
+
+execute store result score #roll ht.const run random value 1..100
+execute if score #roll ht.const matches 1..20 run function hardtrauma:hurt/hd/blunt/fatal
+execute if score #roll ht.const matches 21..60 run function hardtrauma:hurt/ts/blunt/fatal
+execute if score #roll ht.const matches 61..80 run function hardtrauma:hurt/al/blunt/fatal
+execute if score #roll ht.const matches 81..100 run function hardtrauma:hurt/ar/blunt/fatal

@@ -61,12 +61,16 @@ scoreboard objectives remove ht.deaths
 ## ---- 属性修饰器（挂在实体身上，删记分板不会清除，必须显式摘掉）----
 execute as @a[tag=ht.mod] run attribute @s minecraft:max_health modifier remove hardtrauma:ibl
 execute as @a[tag=ht.mod] run attribute @s minecraft:max_health modifier remove hardtrauma:inf
+execute as @a[tag=ht.mod.ibl] run attribute @s minecraft:attack_damage modifier remove hardtrauma:ibl_weak
+execute as @a[tag=ht.mod.ibl] run attribute @s minecraft:movement_speed modifier remove hardtrauma:ibl_slow
+execute as @a[tag=ht.mod.ibl] run attribute @s minecraft:jump_strength modifier remove hardtrauma:ibl_jump
 execute as @a run attribute @s minecraft:max_health base reset
 
 ## ---- 实体标签（玩家与生物）----
 tag @e remove ht.internal
 tag @e remove ht.diag
 tag @e remove ht.mod
+tag @e remove ht.mod.ibl
 
 ## ---- 骨折标签（独立系统，按部位登记）----
 tag @e remove ht.frac.hd
