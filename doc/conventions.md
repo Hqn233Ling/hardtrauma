@@ -28,6 +28,9 @@ loot give @s loot hardtrauma:items/bandage
 | 物品 | loot_table | recipe |
 | --- | --- | --- |
 | 绷带 | `items/bandage.json` | `recipe/bandage.json` |
+| 草药 | `items/herb.json` | `recipe/herb.json` |
+| 手术剪刀 | `items/scissors.json` | `recipe/scissors.json` |
+| 夹板 | `items/splint.json` | `recipe/splint.json` |
 | 诊断手册 | `items/diagnostic.json` | 无（不通过合成获取） |
 
 改动任一物品时，先改 `loot_table`，再同步 `recipe`。
