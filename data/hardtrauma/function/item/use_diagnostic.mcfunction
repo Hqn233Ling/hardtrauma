@@ -12,6 +12,4 @@ execute if score @s ht.diag.cd matches 1.. run return fail
 scoreboard players set @s ht.diag.cd 2
 
 ## 权限
-execute unless entity @s[tag=ht.diag] run return run tellraw @s [{"text":"[诊断]","color":"red"},{"text":" 你没有查看权限","color":"gray"}]
-
 function hardtrauma:debug/report

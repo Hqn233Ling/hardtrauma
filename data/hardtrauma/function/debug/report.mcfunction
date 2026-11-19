@@ -27,6 +27,10 @@ execute if score @s ht.ar.bleed matches 1.. run tellraw @s [{"text":"右臂","co
 execute if score @s ht.ll.bleed matches 1.. run tellraw @s [{"text":"左腿","color":"yellow"},{"text":" 出血 ","color":"red"},{"score":{"name":"@s","objective":"ht.ll.bleed"},"color":"white"}]
 execute if score @s ht.lr.bleed matches 1.. run tellraw @s [{"text":"右腿","color":"yellow"},{"text":" 出血 ","color":"red"},{"score":{"name":"@s","objective":"ht.lr.bleed"},"color":"white"}]
 execute if score @s ht.bleed matches ..0 run tellraw @s [{"text":"无活动性出血","color":"dark_gray"}]
+
+## 成瘾值：只有正值才有后果（>40 反胃、>80 凋零）
+execute if score @s ht.addict matches 1.. run tellraw @s [{"text":"成瘾 ","color":"dark_red"},{"score":{"name":"@s","objective":"ht.addict"},"color":"white"},{"text":" 依赖中","color":"dark_gray"}]
+execute if score @s ht.addict matches ..0 run tellraw @s [{"text":"成瘾 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.addict"},"color":"white"}]
 execute if entity @s[tag=ht.frac.ll,tag=!ht.splint.ll] run tellraw @s [{"text":"左腿 骨折（未固定）","color":"red"}]
 execute if entity @s[tag=ht.frac.ll,tag=ht.splint.ll] run tellraw @s [{"text":"左腿 骨折（已固定 ","color":"yellow"},{"score":{"name":"@s","objective":"ht.ll.frac"},"color":"white"},{"text":" / 120 秒）","color":"yellow"}]
 execute if entity @s[tag=ht.splint.ll,tag=!ht.frac.ll] run tellraw @s [{"text":"左腿 夹板（无骨折）","color":"aqua"}]

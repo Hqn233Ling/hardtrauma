@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "eat": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:glow_berries",
+          "components": {
+            "minecraft:item_name": {
+              "text": "金浆果",
+              "color": "gold"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:item/use_golden_berry"
+  }
+}

@@ -24,13 +24,11 @@
                     "text": "右键读取自身医疗数据",
                     "color": "gray",
                     "italic": false
-                  },
-                  {
-                    "text": "仅限持有诊断权限者",
-                    "color": "dark_gray",
-                    "italic": false
                   }
-                ]
+                ],
+                "enchantments": {
+                  "infinity": 1
+                }
               }
             }
           ]

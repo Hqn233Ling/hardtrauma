@@ -19,7 +19,7 @@
 pack.mcmeta                          元信息
 data/hardtrauma/function/
   load / tick / second / unload      入口：加载、每刻分频、每秒结算、卸载清理
-  player/                            初始化、死亡检测与重置
+  player/                            初始化、死亡检测与重置、首入发书
   progress/  regen/                  30 秒推进的两条进度、伤口自愈
   recalc/                            每秒对账：sum、max、ibl_attr、blunt、bandage、frac、splint、effect
   bleed/                             失血派生、按档扣血、施加伤害
@@ -28,16 +28,17 @@ data/hardtrauma/function/
   bandage/mend  splint/mend          包扎收口、夹板退钝器
   tear/                              撕裂扯松包扎、钝器震松夹板
   effect/                            原版药水联动
+  addict/                            成瘾值结算、视角抖动（宏）
   frac/cause  frac/heal             骨折触发与 120 秒愈合
   item/                              物品：use_*（触发）与 bandage/、scissors/、splint/（结算）
   debug/report                      诊断读数（只读）
-data/hardtrauma/advancement/         触发器：hurt/ 36 个致伤进度 + 物品使用
+data/hardtrauma/advancement/         触发器：hurt/ 36 个致伤进度 + 物品使用 + 首次进入
 data/hardtrauma/tags/damage_type/    伤型 × 区域组合标签（9 条）
 data/hardtrauma/dialog/              部位选择弹窗（bandage / scissors / splint）
 data/hardtrauma/predicate/effect/    药水在场判定（3 条）
 data/hardtrauma/damage_type/         失血伤害类型
-data/hardtrauma/loot_table/items/    物品权威定义（5 个）
-data/hardtrauma/recipe/              物品配方（4 个）
+data/hardtrauma/loot_table/items/    物品权威定义（7 个）
+data/hardtrauma/recipe/              物品配方（5 个）
 data/minecraft/tags/                 挂载 load / tick / unload 与伤害类型标签
 doc/                                 设计规格与实现约定
 tools/                               物品同步、卸载覆盖两个检查脚本
@@ -52,7 +53,11 @@ tools/                               物品同步、卸载覆盖两个检查脚�
 - **急救**：绷带（止血 + 烧伤 −10 + 撕裂伤每秒 −1 收口）、手术剪刀（拆绷带与夹板）、夹板（固定骨折，120 秒痊愈）。
 - **状态会掉**：包扎遇撕裂伤、夹板遇钝器伤，各有 50% 概率松脱。
 - **原版联动**：生命恢复退内出血与撕裂伤、抗性提升退钝器伤、抗火退烧伤，各每秒 1 点。
+- **成瘾**：`ht.addict` 取值 −100 ~ 100；> 0 每秒 +2、≤ 0 每秒 −1，出界钳回。> 0 每秒视角随机偏移（左右 ±2°、上下 ±1°），> 40 反胃，> 80 凋零 I。
+- **伤害吸收**：带 `absorption` 的玩家不受钝器伤减益影响 —— 受击结算末尾立即清掉钝器修饰器，吸收期间每秒对账也不重挂；吸收消失后自动恢复。
+- **金浆果**：甜浆果 + 金粒（原型发光浆果）。食用给伤害吸收 I 300 秒并 ht.addict +80（封顶 100）；喝牛奶 ht.addict −50（原版牛奶同时清空全部效果）。
 - **诊断**：`/function hardtrauma:debug/report` 或诊断手册，只读列出六部位读数与当前状态。
+- **上手引导**：首次进入自动发一本《伤情手册》（11 页，tick 进度触发，只发一次），只讲伤情大致表现与各道具配方。
 
 ## 调试入口
 
@@ -61,6 +66,9 @@ tools/                               物品同步、卸载覆盖两个检查脚�
 | `/function hardtrauma:debug/report` | 打印六部位读数（需 `ht.diag` 标签，手册会自己加） |
 | `/function hardtrauma:item/give_bandage` | 给一份绷带 |
 | `/function hardtrauma:item/give_diagnostic` | 给一本诊断手册 |
+| `/function hardtrauma:player/first_join` | 手动补发一本《伤情手册》 |
+| `/scoreboard players set @s ht.addict 60` | 直接设成瘾值（测阈值：>40 反胃、>80 凋零） |
+| /function hardtrauma:item/give_golden_berry | 给一颗金浆果（伤害吸收 + 成瘾 +80） |
 
 ## 文档
 

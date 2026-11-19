@@ -22,6 +22,9 @@ execute as @a run function hardtrauma:bandage/mend
 ## 原版药水联动：生命恢复退内出血与撕裂，抗性提升退钝器，抗火退烧伤
 execute as @a run function hardtrauma:effect/mend
 
+## 成瘾值：每秒 >0 则 +2、<=0 则 -1，并结算抖视角与反胃 / 凋零
+execute as @a run function hardtrauma:addict/tick
+
 ## 两条系统后果：每秒刷新伴随效果与上限（数值未变时不会重复写属性）
 execute as @a run function hardtrauma:recalc/effect
 

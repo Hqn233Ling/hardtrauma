@@ -13,6 +13,7 @@
                 "minecraft:item_name": {
                   "text": "手术剪刀"
                 },
+                "item_model":"shears",
                 "minecraft:max_damage": 64,
                 "minecraft:unbreakable": {},
                 "minecraft:tool": {

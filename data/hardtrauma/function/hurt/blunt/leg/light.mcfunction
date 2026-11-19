@@ -11,3 +11,6 @@ execute if entity @s[tag=ht.internal] run return 0
 execute store result score #roll ht.const run random value 1..100
 execute if score #roll ht.const matches 1..50 run function hardtrauma:hurt/ll/blunt/light
 execute if score #roll ht.const matches 51..100 run function hardtrauma:hurt/lr/blunt/light
+
+## 伤害吸收：本击不留钝器减益（立刻摘掉；吸收期间由 recalc/blunt 维持不挂）
+execute if predicate hardtrauma:effect/absorption run function hardtrauma:recalc/blunt

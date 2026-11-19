@@ -54,6 +54,7 @@ scoreboard objectives remove ht.timer
 scoreboard objectives remove ht.init
 scoreboard objectives remove ht.const
 scoreboard objectives remove ht.diag.cd
+scoreboard objectives remove ht.addict
 scoreboard objectives remove ht.bandage.pick
 scoreboard objectives remove ht.scissors.pick
 scoreboard objectives remove ht.scissors.cd

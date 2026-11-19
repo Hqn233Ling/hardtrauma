@@ -13,3 +13,6 @@ execute if score #roll ht.const matches 1..20 run function hardtrauma:hurt/hd/bl
 execute if score #roll ht.const matches 21..60 run function hardtrauma:hurt/ts/blunt/fatal
 execute if score #roll ht.const matches 61..80 run function hardtrauma:hurt/al/blunt/fatal
 execute if score #roll ht.const matches 81..100 run function hardtrauma:hurt/ar/blunt/fatal
+
+## 伤害吸收：本击不留钝器减益（立刻摘掉；吸收期间由 recalc/blunt 维持不挂）
+execute if predicate hardtrauma:effect/absorption run function hardtrauma:recalc/blunt

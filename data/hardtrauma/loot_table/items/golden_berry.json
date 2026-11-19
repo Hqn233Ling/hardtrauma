@@ -1,0 +1,44 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glow_berries",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "金浆果",
+                  "color": "gold"
+                },
+                "minecraft:lore": [
+                  {
+                    "text": "食用：伤害吸收 I（300 秒），成瘾 +80",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "成瘾 >0 时每秒还在 +2：>40 反胃，>80 凋零",
+                    "color": "dark_gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "喝牛奶可以把成瘾拉回 50 点",
+                    "color": "dark_gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "hardtrauma": "golden_berry"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

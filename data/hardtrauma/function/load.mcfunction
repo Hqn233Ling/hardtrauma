@@ -83,6 +83,12 @@ scoreboard objectives add ht.const dummy
 ## 诊断手册冷却剩余秒数，每秒由 second 递减
 scoreboard objectives add ht.diag.cd dummy
 
+## ── 成瘾值 ──
+## ht.addict：-100（干净）~ 100（重度依赖），每秒由 addict/tick 结算
+## 没有分数时会一条分支都不匹配，所以下面顺手给在线玩家建出 0 分
+scoreboard objectives add ht.addict dummy
+scoreboard players add @a ht.addict 0
+
 ## ── 绷带部位选择 ──
 ## ht.bandage.pick 是 trigger 型：dialog 按钮执行 /trigger（权限 0），普通玩家也能点
 ## 值 1-6 对应 头/躯干/左臂/右臂/左腿/右腿，tick 发现非零后交给 item/bandage/apply 结算
