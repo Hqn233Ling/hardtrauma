@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:book"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:item/use_diagnostic"
+  }
+}

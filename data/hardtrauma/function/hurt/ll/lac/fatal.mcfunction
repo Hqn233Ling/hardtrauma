@@ -1,0 +1,4 @@
+## 左腿 · 撕裂 · 致命伤（taken 10.0 以上）：严重度 +40，封顶 100
+## 失血速率不在这里写：由 bleed/derive 每秒从 lac 派生（÷5，受 ht.stop 标签压制）
+scoreboard players add @s ht.ll.lac 40
+execute if score @s ht.ll.lac matches 101.. run scoreboard players set @s ht.ll.lac 100

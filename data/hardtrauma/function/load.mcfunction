@@ -1,0 +1,112 @@
+## HardTrauma · P1 加载
+## 血量上限不再由单一组织完整度决定，而是由两条系统后果派生：
+## 内出血按比例压低上限，感染按绝对值压低上限
+## max_health = 20 × (100 − 加权内出血) / 100 − 加权感染 / 10，下限 1
+
+## ── 失血 ──
+## 失血速率 0-20，每秒按档扣血（档位见 bleed/damage.mcfunction）
+## 速率型：由 bleed/derive 每秒用各部位撕裂伤严重度重算覆盖（lac ÷5），可被 ht.stop.<部位> 压制
+## 只有撕裂伤参与；钝器与烧伤走内出血/感染两条进度，不产生失血
+scoreboard objectives add ht.bleed dummy
+
+## ── 伤型严重度：6 部位 × 3 伤型 = 18 ──
+## 部位键位：hd 头 / ts 躯干 / al 左臂 / ar 右臂 / ll 左腿 / lr 右腿
+## 伤型键位：blunt 钝器 / lac 撕裂 / burn 烧伤
+## 每个组合只记一个严重度（0 无伤，100 完全毁损），三种伤型互不覆盖
+## 钝器伤驱动内出血累加，撕裂与烧伤驱动感染累加
+scoreboard objectives add ht.hd.blunt dummy
+scoreboard objectives add ht.hd.lac dummy
+scoreboard objectives add ht.hd.burn dummy
+scoreboard objectives add ht.ts.blunt dummy
+scoreboard objectives add ht.ts.lac dummy
+scoreboard objectives add ht.ts.burn dummy
+scoreboard objectives add ht.al.blunt dummy
+scoreboard objectives add ht.al.lac dummy
+scoreboard objectives add ht.al.burn dummy
+scoreboard objectives add ht.ar.blunt dummy
+scoreboard objectives add ht.ar.lac dummy
+scoreboard objectives add ht.ar.burn dummy
+scoreboard objectives add ht.ll.blunt dummy
+scoreboard objectives add ht.ll.lac dummy
+scoreboard objectives add ht.ll.burn dummy
+scoreboard objectives add ht.lr.blunt dummy
+scoreboard objectives add ht.lr.lac dummy
+scoreboard objectives add ht.lr.burn dummy
+
+## ── 部位速率与进度：6 部位 × 3 = 18 ──
+## bleed 失血速率 0-20：速率型，每次结算由该部位撕裂伤重算覆盖，不累积、不记历史
+## ibl   内出血进度 0-100：进度型，只增不减（除非自行吸收），按比例压低上限
+## inf   感染进度 0-100：进度型，只增不减（除非抗生素），按绝对值压低上限
+scoreboard objectives add ht.hd.bleed dummy
+scoreboard objectives add ht.hd.ibl dummy
+scoreboard objectives add ht.hd.inf dummy
+scoreboard objectives add ht.ts.bleed dummy
+scoreboard objectives add ht.ts.ibl dummy
+scoreboard objectives add ht.ts.inf dummy
+scoreboard objectives add ht.al.bleed dummy
+scoreboard objectives add ht.al.ibl dummy
+scoreboard objectives add ht.al.inf dummy
+scoreboard objectives add ht.ar.bleed dummy
+scoreboard objectives add ht.ar.ibl dummy
+scoreboard objectives add ht.ar.inf dummy
+scoreboard objectives add ht.ll.bleed dummy
+scoreboard objectives add ht.ll.ibl dummy
+scoreboard objectives add ht.ll.inf dummy
+scoreboard objectives add ht.lr.bleed dummy
+scoreboard objectives add ht.lr.ibl dummy
+scoreboard objectives add ht.lr.inf dummy
+
+## ── 血量上限派生 ──
+## 上限本身由属性修饰器实现（hardtrauma:ibl 总乘型 / hardtrauma:inf 加型）
+## 这三个只是比对与展示用的缓存，不参与真实计算
+## 最近一次生效的加权内出血 / 加权感染，用于判断是否需要重挂修饰器
+scoreboard objectives add ht.cache.ibl dummy
+scoreboard objectives add ht.cache.inf dummy
+## 上限的整数展示值（HP），仅供诊断书播报
+scoreboard objectives add ht.max.cache dummy
+
+## ── 计时 ──
+## 全局计时器：假玩家 #tick 计刻（满 20 触发 second），#regen 计秒（满 30 触发 regen）
+scoreboard objectives add ht.timer dummy
+
+## ── 玩家生命周期 ──
+## 初始化标记，1 = 已初始化（首次进入时由 player/init 写入）
+scoreboard objectives add ht.init dummy
+## 原版死亡计数，只读统计，由游戏自增
+scoreboard objectives add ht.deaths deathCount
+
+## ── 假玩家容器 ──
+## 所有固定假玩家都住在这里：#p/#q/#sum 汇总临时值、#max 重算临时值、#roll 致伤部位掷点
+## 常量 #100 #c5 #c10 #c20 #c200 #c1000 #w20 #w30 #w10 #w15
+## 临时存量不单独建 objective（计分板运算的右操作数必须是分数，常量也只能这样存）
+scoreboard objectives add ht.const dummy
+## 诊断手册冷却剩余秒数，每秒由 second 递减
+scoreboard objectives add ht.diag.cd dummy
+
+## ── 绷带部位选择 ──
+## ht.pick 是 trigger 型：dialog 按钮执行 /trigger（权限 0），普通玩家也能点
+## 值 1-6 对应 头/躯干/左臂/右臂/左腿/右腿，tick 发现非零后交给 item/bandage/apply 结算
+scoreboard objectives add ht.pick trigger
+## 1 = 刚消耗过一次绷带，允许结算一次；结算后归 0，防止手打 /trigger 白嫖清理
+scoreboard objectives add ht.armed dummy
+
+scoreboard players set #tick ht.timer 0
+scoreboard players set #regen ht.timer 0
+
+## 部位权重（合计 100）与换算常量
+scoreboard players set #100 ht.const 100
+scoreboard players set #w20 ht.const 20
+scoreboard players set #w30 ht.const 30
+scoreboard players set #w10 ht.const 10
+scoreboard players set #w15 ht.const 15
+## 累积速率：钝器/10、烧伤/10、撕裂/20
+scoreboard players set #c10 ht.const 10
+scoreboard players set #c20 ht.const 20
+## 失血派生：该部位撕裂伤 ÷5 即失血速率（lac 100 → bleed 20）
+scoreboard players set #c5 ht.const 5
+## 上限展示值换算：基数 200，除数 1000（即 max = (200 − 感染) × (100 − 内出血) / 1000）
+scoreboard players set #c200 ht.const 200
+scoreboard players set #c1000 ht.const 1000
+
+## 清理可能残留的内部标记（例如上次异常中断）
+tag @a remove ht.internal

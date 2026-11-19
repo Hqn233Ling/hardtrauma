@@ -1,0 +1,41 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "诊断手册",
+                  "color": "aqua"
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 99999,
+                  "animation": "none",
+                  "has_consume_particles": false
+                },
+                "minecraft:lore": [
+                  {
+                    "text": "右键读取自身医疗数据",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "仅限持有诊断权限者",
+                    "color": "dark_gray",
+                    "italic": false
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

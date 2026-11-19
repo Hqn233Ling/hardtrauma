@@ -1,0 +1,121 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "绷带 · 选择部位",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "选择一处处理：该部位的撕裂伤与失血都会清零。\n不会回复血量，也不影响内出血与感染。",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": {
+        "text": "头",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "清空头部的撕裂伤与失血",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.pick set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "躯干",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "清空躯干的撕裂伤与失血",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.pick set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "左臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "清空左臂的撕裂伤与失血",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.pick set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "右臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "清空右臂的撕裂伤与失血",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.pick set 4"
+      }
+    },
+    {
+      "label": {
+        "text": "左腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "清空左腿的撕裂伤与失血",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.pick set 5"
+      }
+    },
+    {
+      "label": {
+        "text": "右腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "清空右腿的撕裂伤与失血",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.pick set 6"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "text": "取消",
+      "color": "gray"
+    },
+    "width": 300,
+    "action": {
+      "type": "run_command",
+      "command": "trigger ht.pick set 0"
+    }
+  }
+}

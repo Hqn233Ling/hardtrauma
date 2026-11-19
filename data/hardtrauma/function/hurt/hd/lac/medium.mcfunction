@@ -1,0 +1,4 @@
+## 头 · 撕裂 · 中伤（taken 2.0–4.999）：严重度 +15，封顶 100
+## 失血速率不在这里写：由 bleed/derive 每秒从 lac 派生（÷5，受 ht.stop 标签压制）
+scoreboard players add @s ht.hd.lac 15
+execute if score @s ht.hd.lac matches 101.. run scoreboard players set @s ht.hd.lac 100

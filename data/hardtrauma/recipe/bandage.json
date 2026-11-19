@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "#minecraft:wool",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "绷带"
+      },
+      "minecraft:consumable": {
+        "consume_seconds": 1.5,
+        "animation": "bow",
+        "has_consume_particles": false,
+        "sound": "block.wool.place"
+      },
+      "minecraft:lore": [
+        {
+          "text": "清除一个部位的撕裂伤与失血",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "消耗后弹出部位选择",
+          "color": "dark_gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

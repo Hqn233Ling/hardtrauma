@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "hurt": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "hardtrauma:laceration",
+                "expected": true
+              }
+            ]
+          },
+          "taken": {
+            "min": 10.0
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:hurt/lac/fatal"
+  }
+}

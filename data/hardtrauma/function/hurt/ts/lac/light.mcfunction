@@ -1,0 +1,4 @@
+## 躯干 · 撕裂 · 轻伤（taken 0.5–1.999）：严重度 +8，封顶 100
+## 失血速率不在这里写：由 bleed/derive 每秒从 lac 派生（÷5，受 ht.stop 标签压制）
+scoreboard players add @s ht.ts.lac 8
+execute if score @s ht.ts.lac matches 101.. run scoreboard players set @s ht.ts.lac 100
