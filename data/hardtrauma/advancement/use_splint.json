@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:stick"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:item/use_splint"
+  }
+}

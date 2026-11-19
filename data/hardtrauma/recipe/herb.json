@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "#minecraft:flowers",
+    "#minecraft:flowers",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "minecraft:slime_ball",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "草药"
+      },
+      "minecraft:consumable": {
+        "consume_seconds": 1.0,
+        "animation": "eat",
+        "has_consume_particles": false,
+        "sound": "entity.generic.eat"
+      },
+      "minecraft:lore": [
+        {
+          "text": "清除 10 点感染（六个部位各 −10）",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "使用后返还玻璃瓶",
+          "color": "dark_gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

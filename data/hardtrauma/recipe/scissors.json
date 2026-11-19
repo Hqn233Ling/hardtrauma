@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I ",
+    " S"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:iron_pickaxe",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "手术剪刀"
+      },
+      "minecraft:max_damage": 64,
+      "minecraft:unbreakable": {},
+      "minecraft:tool": {
+        "rules": [],
+        "default_mining_speed": 1.0,
+        "damage_per_block": 0,
+        "can_destroy_blocks_in_creative": false
+      },
+      "minecraft:consumable": {
+        "consume_seconds": 99999,
+        "animation": "none",
+        "has_consume_particles": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "右键选择一个部位，拆掉那里的绷带",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "拆掉后该部位的失血与包扎减益一并恢复",
+          "color": "dark_gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

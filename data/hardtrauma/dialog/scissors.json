@@ -1,0 +1,121 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "手术剪刀 · 拆除包扎",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "选择一处：拆掉该部位的绷带与夹板。\n失血会按残余伤口恢复，包扎减益消失，骨折减益则重新出现。",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": {
+        "text": "头",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "头：拆掉这里的绷带/夹板",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.pick set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "躯干",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "躯干：拆掉这里的绷带/夹板",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.pick set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "左臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "左臂：拆掉这里的绷带/夹板",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.pick set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "右臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "右臂：拆掉这里的绷带/夹板",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.pick set 4"
+      }
+    },
+    {
+      "label": {
+        "text": "左腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "左腿：拆掉这里的绷带/夹板",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.pick set 5"
+      }
+    },
+    {
+      "label": {
+        "text": "右腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "右腿：拆掉这里的绷带/夹板",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.pick set 6"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "text": "取消",
+      "color": "gray"
+    },
+    "width": 300,
+    "action": {
+      "type": "run_command",
+      "command": "trigger ht.scissors.pick set 0"
+    }
+  }
+}

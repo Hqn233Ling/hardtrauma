@@ -1,0 +1,12 @@
+## 躯干 · 手术剪刀：拆掉该部位的绷带
+##
+## 拆掉 ht.stop.ts 只恢复失血；绷带削掉的那 35 点撕裂伤不会回来，
+## 所以拆完该部位仍按残余撕裂伤流血（这正是「拆绷带」的代价）。
+## 该部位若本来就没包扎，直接报错返回，不改任何状态。
+
+execute unless entity @s[tag=ht.stop.ts] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 躯干没有包扎","color":"gray"}]
+
+tag @s remove ht.stop.ts
+function hardtrauma:recalc/bandage
+function hardtrauma:bleed/derive
+tellraw @s [{"text":"[手术剪刀]","color":"gold"},{"text":" 躯干：绷带已拆除","color":"gray"}]

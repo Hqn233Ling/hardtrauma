@@ -22,10 +22,9 @@ scoreboard players operation #max ht.const /= #c1000 ht.const
 execute if score #max ht.const matches ..1 run scoreboard players set #max ht.const 1
 scoreboard players operation @s ht.max.cache = #max ht.const
 
-## 摘掉上一轮的修饰器（只在确实挂过时摘，避免控制台刷错误）
-execute if entity @s[tag=ht.mod] run attribute @s minecraft:max_health modifier remove hardtrauma:ibl
-execute if entity @s[tag=ht.mod] run attribute @s minecraft:max_health modifier remove hardtrauma:inf
-tag @s remove ht.mod
+## 摘掉上一轮的修饰器：直接摘，没挂过的玩家摘除只是命令失败（函数内静默，不刷日志）
+attribute @s minecraft:max_health modifier remove hardtrauma:ibl
+attribute @s minecraft:max_health modifier remove hardtrauma:inf
 
 ## 内出血 → 总乘型
 execute store result storage hardtrauma:calc args.ibl double 0.01 run scoreboard players get #sum ht.const
@@ -34,7 +33,3 @@ execute if score #sum ht.const matches 1.. run function hardtrauma:recalc/set_ib
 ## 感染 → 加型
 execute store result storage hardtrauma:calc args.inf double 0.1 run scoreboard players get #q ht.const
 execute if score #q ht.const matches 1.. run function hardtrauma:recalc/set_inf with storage hardtrauma:calc args
-
-## 只要挂过任意一个，就记下标记，供下次摘除
-execute if score #sum ht.const matches 1.. run tag @s add ht.mod
-execute if score #q ht.const matches 1.. run tag @s add ht.mod

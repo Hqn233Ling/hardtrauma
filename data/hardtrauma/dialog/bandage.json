@@ -7,7 +7,7 @@
   "body": {
     "type": "minecraft:plain_message",
     "contents": {
-      "text": "选择一处处理：该部位的撕裂伤与失血都会清零。\n不会回复血量，也不影响内出血与感染。",
+      "text": "选择一处处理：停止该部位失血，烧伤 −10，撕裂伤每秒 −1 收口。\n不会回复血量，也不影响内出血与感染。",
       "color": "gray"
     },
     "width": 300
@@ -22,13 +22,13 @@
         "color": "yellow"
       },
       "tooltip": {
-        "text": "清空头部的撕裂伤与失血",
+        "text": "头：停止失血，烧伤 −10，撕裂伤每秒 −1 收口",
         "color": "gray"
       },
       "width": 300,
       "action": {
         "type": "minecraft:run_command",
-        "command": "trigger ht.pick set 1"
+        "command": "trigger ht.bandage.pick set 1"
       }
     },
     {
@@ -37,13 +37,13 @@
         "color": "yellow"
       },
       "tooltip": {
-        "text": "清空躯干的撕裂伤与失血",
+        "text": "躯干：停止失血，烧伤 −10，撕裂伤每秒 −1 收口",
         "color": "gray"
       },
       "width": 300,
       "action": {
         "type": "minecraft:run_command",
-        "command": "trigger ht.pick set 2"
+        "command": "trigger ht.bandage.pick set 2"
       }
     },
     {
@@ -52,13 +52,13 @@
         "color": "yellow"
       },
       "tooltip": {
-        "text": "清空左臂的撕裂伤与失血",
+        "text": "左臂：停止失血，烧伤 −10，撕裂伤每秒 −1 收口",
         "color": "gray"
       },
       "width": 300,
       "action": {
         "type": "minecraft:run_command",
-        "command": "trigger ht.pick set 3"
+        "command": "trigger ht.bandage.pick set 3"
       }
     },
     {
@@ -67,13 +67,13 @@
         "color": "yellow"
       },
       "tooltip": {
-        "text": "清空右臂的撕裂伤与失血",
+        "text": "右臂：停止失血，烧伤 −10，撕裂伤每秒 −1 收口",
         "color": "gray"
       },
       "width": 300,
       "action": {
         "type": "minecraft:run_command",
-        "command": "trigger ht.pick set 4"
+        "command": "trigger ht.bandage.pick set 4"
       }
     },
     {
@@ -82,13 +82,13 @@
         "color": "yellow"
       },
       "tooltip": {
-        "text": "清空左腿的撕裂伤与失血",
+        "text": "左腿：停止失血，烧伤 −10，撕裂伤每秒 −1 收口",
         "color": "gray"
       },
       "width": 300,
       "action": {
         "type": "minecraft:run_command",
-        "command": "trigger ht.pick set 5"
+        "command": "trigger ht.bandage.pick set 5"
       }
     },
     {
@@ -97,13 +97,13 @@
         "color": "yellow"
       },
       "tooltip": {
-        "text": "清空右腿的撕裂伤与失血",
+        "text": "右腿：停止失血，烧伤 −10，撕裂伤每秒 −1 收口",
         "color": "gray"
       },
       "width": 300,
       "action": {
         "type": "minecraft:run_command",
-        "command": "trigger ht.pick set 6"
+        "command": "trigger ht.bandage.pick set 6"
       }
     }
   ],
@@ -115,7 +115,7 @@
     "width": 300,
     "action": {
       "type": "run_command",
-      "command": "trigger ht.pick set 0"
+      "command": "trigger ht.bandage.pick set 0"
     }
   }
 }

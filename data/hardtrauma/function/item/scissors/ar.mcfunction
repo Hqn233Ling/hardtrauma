@@ -1,0 +1,15 @@
+## 右臂 · 手术剪刀：拆掉该部位的绷带与夹板
+##
+## 拆掉 ht.stop.ar 会摘掉包扎减益（recalc/bandage），并重新按残余撕裂伤派生失血；
+## 拆掉 ht.splint.ar 会让骨折减益（攻速与触及降到三成）回来、愈合计时暂停。
+## 两样都没有时直接报错返回，不改任何状态。
+
+execute unless entity @s[tag=ht.stop.ar] unless entity @s[tag=ht.splint.ar] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 右臂没有绷带或夹板","color":"gray"}]
+
+tag @s remove ht.stop.ar
+tag @s remove ht.splint.ar
+function hardtrauma:recalc/bandage
+function hardtrauma:recalc/frac
+function hardtrauma:recalc/splint
+function hardtrauma:bleed/derive
+tellraw @s [{"text":"[手术剪刀]","color":"gold"},{"text":" 右臂：绷带/夹板已拆除","color":"gray"}]

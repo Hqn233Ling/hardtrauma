@@ -54,23 +54,72 @@ scoreboard objectives remove ht.timer
 scoreboard objectives remove ht.init
 scoreboard objectives remove ht.const
 scoreboard objectives remove ht.diag.cd
-scoreboard objectives remove ht.pick
-scoreboard objectives remove ht.armed
+scoreboard objectives remove ht.bandage.pick
+scoreboard objectives remove ht.scissors.pick
+scoreboard objectives remove ht.scissors.cd
+scoreboard objectives remove ht.ll.frac
+scoreboard objectives remove ht.lr.frac
+scoreboard objectives remove ht.al.frac
+scoreboard objectives remove ht.ar.frac
+scoreboard objectives remove ht.splint.pick
 scoreboard objectives remove ht.deaths
 
 ## ---- 属性修饰器（挂在实体身上，删记分板不会清除，必须显式摘掉）----
-execute as @a[tag=ht.mod] run attribute @s minecraft:max_health modifier remove hardtrauma:ibl
-execute as @a[tag=ht.mod] run attribute @s minecraft:max_health modifier remove hardtrauma:inf
-execute as @a[tag=ht.mod.ibl] run attribute @s minecraft:attack_damage modifier remove hardtrauma:ibl_weak
-execute as @a[tag=ht.mod.ibl] run attribute @s minecraft:movement_speed modifier remove hardtrauma:ibl_slow
-execute as @a[tag=ht.mod.ibl] run attribute @s minecraft:jump_strength modifier remove hardtrauma:ibl_jump
+## 对所有玩家无条件摘：没挂过的玩家摘除只是命令失败，函数内静默，不需要记账标签
+execute as @a run attribute @s minecraft:max_health modifier remove hardtrauma:ibl
+execute as @a run attribute @s minecraft:max_health modifier remove hardtrauma:inf
+execute as @a run attribute @s minecraft:attack_damage modifier remove hardtrauma:ibl_weak
+execute as @a run attribute @s minecraft:movement_speed modifier remove hardtrauma:ibl_slow
+execute as @a run attribute @s minecraft:jump_strength modifier remove hardtrauma:ibl_jump
+execute as @a run attribute @s minecraft:movement_speed modifier remove hardtrauma:blunt_ll_slow
+execute as @a run attribute @s minecraft:movement_speed modifier remove hardtrauma:blunt_lr_slow
+execute as @a run attribute @s minecraft:attack_speed modifier remove hardtrauma:blunt_al_atk
+execute as @a run attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:blunt_al_ent
+execute as @a run attribute @s minecraft:block_interaction_range modifier remove hardtrauma:blunt_al_blk
+execute as @a run attribute @s minecraft:attack_speed modifier remove hardtrauma:blunt_ar_atk
+execute as @a run attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:blunt_ar_ent
+execute as @a run attribute @s minecraft:block_interaction_range modifier remove hardtrauma:blunt_ar_blk
+execute as @a run attribute @s minecraft:movement_speed modifier remove hardtrauma:bandage_ll_slow
+execute as @a run attribute @s minecraft:jump_strength modifier remove hardtrauma:bandage_ll_slow
+execute as @a run attribute @s minecraft:step_height modifier remove hardtrauma:bandage_ll_slow
+execute as @a run attribute @s minecraft:movement_speed modifier remove hardtrauma:bandage_lr_slow
+execute as @a run attribute @s minecraft:jump_strength modifier remove hardtrauma:bandage_lr_slow
+execute as @a run attribute @s minecraft:step_height modifier remove hardtrauma:bandage_lr_slow
+execute as @a run attribute @s minecraft:attack_speed modifier remove hardtrauma:bandage_al_atk
+execute as @a run attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:bandage_al_ent
+execute as @a run attribute @s minecraft:block_interaction_range modifier remove hardtrauma:bandage_al_blk
+execute as @a run attribute @s minecraft:attack_speed modifier remove hardtrauma:bandage_ar_atk
+execute as @a run attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:bandage_ar_ent
+execute as @a run attribute @s minecraft:block_interaction_range modifier remove hardtrauma:bandage_ar_blk
+execute as @a run attribute @s minecraft:movement_speed modifier remove hardtrauma:frac_ll_slow
+execute as @a run attribute @s minecraft:jump_strength modifier remove hardtrauma:frac_ll_slow
+execute as @a run attribute @s minecraft:step_height modifier remove hardtrauma:frac_ll_slow
+execute as @a run attribute @s minecraft:movement_speed modifier remove hardtrauma:frac_lr_slow
+execute as @a run attribute @s minecraft:jump_strength modifier remove hardtrauma:frac_lr_slow
+execute as @a run attribute @s minecraft:step_height modifier remove hardtrauma:frac_lr_slow
+execute as @a run attribute @s minecraft:attack_speed modifier remove hardtrauma:frac_al_atk
+execute as @a run attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:frac_al_ent
+execute as @a run attribute @s minecraft:block_interaction_range modifier remove hardtrauma:frac_al_blk
+execute as @a run attribute @s minecraft:attack_speed modifier remove hardtrauma:frac_ar_atk
+execute as @a run attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:frac_ar_ent
+execute as @a run attribute @s minecraft:block_interaction_range modifier remove hardtrauma:frac_ar_blk
+execute as @a run attribute @s minecraft:movement_speed modifier remove hardtrauma:splint_ll_slow
+execute as @a run attribute @s minecraft:jump_strength modifier remove hardtrauma:splint_ll_slow
+execute as @a run attribute @s minecraft:step_height modifier remove hardtrauma:splint_ll_slow
+execute as @a run attribute @s minecraft:movement_speed modifier remove hardtrauma:splint_lr_slow
+execute as @a run attribute @s minecraft:jump_strength modifier remove hardtrauma:splint_lr_slow
+execute as @a run attribute @s minecraft:step_height modifier remove hardtrauma:splint_lr_slow
+execute as @a run attribute @s minecraft:attack_speed modifier remove hardtrauma:splint_al_atk
+execute as @a run attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:splint_al_ent
+execute as @a run attribute @s minecraft:block_interaction_range modifier remove hardtrauma:splint_al_blk
+execute as @a run attribute @s minecraft:attack_speed modifier remove hardtrauma:splint_ar_atk
+execute as @a run attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:splint_ar_ent
+execute as @a run attribute @s minecraft:block_interaction_range modifier remove hardtrauma:splint_ar_blk
 execute as @a run attribute @s minecraft:max_health base reset
 
 ## ---- 实体标签（玩家与生物）----
 tag @e remove ht.internal
 tag @e remove ht.diag
-tag @e remove ht.mod
-tag @e remove ht.mod.ibl
 
 ## ---- 骨折标签（独立系统，按部位登记）----
 tag @e remove ht.frac.hd
@@ -79,6 +128,12 @@ tag @e remove ht.frac.al
 tag @e remove ht.frac.ar
 tag @e remove ht.frac.ll
 tag @e remove ht.frac.lr
+
+## ---- 夹板标签（固定住骨折，计时照走）----
+tag @e remove ht.splint.al
+tag @e remove ht.splint.ar
+tag @e remove ht.splint.ll
+tag @e remove ht.splint.lr
 
 ## ---- 止血标签（按部位压制该部位失血速率，由治疗物品打上）----
 tag @e remove ht.stop.hd

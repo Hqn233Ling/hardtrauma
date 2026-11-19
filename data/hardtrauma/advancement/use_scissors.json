@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:iron_pickaxe"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:item/use_scissors"
+  }
+}

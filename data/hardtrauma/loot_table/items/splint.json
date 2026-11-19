@@ -1,0 +1,46 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stick",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "夹板"
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 1.5,
+                  "animation": "bow",
+                  "has_consume_particles": false,
+                  "sound": "block.wood.place"
+                },
+                "minecraft:lore": [
+                  {
+                    "text": "固定一条肢体的骨折，立刻消除骨折减益",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "固定期间该肢体按包扎 2 倍压低：腿 −20% 移速，臂 −20% 攻速与触及",
+                    "color": "dark_gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "同时该肢体钝器伤每秒 −1；固定 120 秒后骨折痊愈，拆掉夹板则计时暂停",
+                    "color": "dark_gray",
+                    "italic": false
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,74 +1,42 @@
-## 调试：转储六部位全部伤情指标，并预算最终生命上限
+## 诊断 HUD：六部位三种损伤程度（钝器 / 撕裂 / 烧伤）
 ##
 ## 用法： /function hardtrauma:debug/report
 ##       必须由玩家本人执行 —— 读的是执行者 @s 的分数。
 ##       诊断手册（item/use_diagnostic）也是直接调这里，只有一份读数实现。
 ##
-## 只读：不写任何伤情分数、不施加效果、不改上限。
-## 副作用仅三条：占用 ht.const 上五个临时虚拟玩家（#dp #dw #di #df #hp）、
-## 把 #sum / #q 刷成本人最新加权值（recalc/sum 本身每 15 秒也会刷一次）、
-## 用 bleed/derive 把六部位失血速率刷成当前撕裂伤对应的值（每秒本来也会刷）。
+## 只读：不写任何分数、不施加效果、不改上限；不显示修饰器、阈值与减益推演。
 ##
-## 预测公式与 recalc/max 实际挂的两个修饰器等价：
-##   max_health = (20 − 加权感染 / 10) × (1 − 加权内出血 / 100)   下限 1.0
+## 版式：一行一个部位，六个部位各自列出钝器 / 撕裂 / 烧伤三个读数，
+##       图下一段只列出当前存在的出血与骨折·夹板状态。
+##       不做人形图：原版是比例字体，图形只能靠字宽凑格，容易错位，
+##       而这张 HUD 要的是读数，不是示意图。
+tellraw @s [{"text":"【诊断】","color":"aqua"},{"text":" 六部位伤情","color":"dark_gray"}]
+tellraw @s [{"text":"头部","color":"yellow"},{"text":"   钝器 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.hd.blunt"},"color":"white"},{"text":"   撕裂 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.hd.lac"},"color":"white"},{"text":"   烧伤 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.hd.burn"},"color":"white"}]
+tellraw @s [{"text":"躯干","color":"yellow"},{"text":"   钝器 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ts.blunt"},"color":"white"},{"text":"   撕裂 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ts.lac"},"color":"white"},{"text":"   烧伤 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ts.burn"},"color":"white"}]
+tellraw @s [{"text":"左臂","color":"yellow"},{"text":"   钝器 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.al.blunt"},"color":"white"},{"text":"   撕裂 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.al.lac"},"color":"white"},{"text":"   烧伤 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.al.burn"},"color":"white"}]
+tellraw @s [{"text":"右臂","color":"yellow"},{"text":"   钝器 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ar.blunt"},"color":"white"},{"text":"   撕裂 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ar.lac"},"color":"white"},{"text":"   烧伤 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ar.burn"},"color":"white"}]
+tellraw @s [{"text":"左腿","color":"yellow"},{"text":"   钝器 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ll.blunt"},"color":"white"},{"text":"   撕裂 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ll.lac"},"color":"white"},{"text":"   烧伤 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ll.burn"},"color":"white"}]
+tellraw @s [{"text":"右腿","color":"yellow"},{"text":"   钝器 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.lr.blunt"},"color":"white"},{"text":"   撕裂 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.lr.lac"},"color":"white"},{"text":"   烧伤 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.lr.burn"},"color":"white"}]
 
-## ---- 先按本人当前分数重算两条加权值与六部位失血速率 ----
-function hardtrauma:recalc/sum
-function hardtrauma:bleed/derive
-
-## ---- 预算值算成"十分之一 HP"的整数 ----
-## #dp = (200 − 感染) × (100 − 内出血) / 100
-## 例：50 / 50 → 150 × 50 / 100 = 75 → 7.5 HP
-scoreboard players operation #dp ht.const = #c200 ht.const
-scoreboard players operation #dp ht.const -= #q ht.const
-scoreboard players operation #dw ht.const = #100 ht.const
-scoreboard players operation #dw ht.const -= #sum ht.const
-scoreboard players operation #dp ht.const *= #dw ht.const
-scoreboard players operation #dp ht.const /= #100 ht.const
-
-## 属性下限 1.0：不足 10 个十分之一的一律按 1.0 显示
-execute if score #dp ht.const matches ..9 run scoreboard players set #dp ht.const 10
-
-## 拆成整数位与小数位，好让 tellraw 拼出 "7.5"
-scoreboard players operation #di ht.const = #dp ht.const
-scoreboard players operation #di ht.const /= #c10 ht.const
-scoreboard players operation #df ht.const = #dp ht.const
-scoreboard players operation #df ht.const %= #c10 ht.const
-
-## ---- 部位明细：严重度 [钝/撕/烧] + 部位量 [失血/内出血/感染] ----
-tellraw @s [{"text":"──── HardTrauma 指标 ────","color":"aqua"}]
-tellraw @s [{"text":"头  ","color":"yellow"},{"text":"钝 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.hd.blunt"}},{"text":" 撕 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.hd.lac"}},{"text":" 烧 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.hd.burn"}},{"text":"  ｜ ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.hd.bleed"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.hd.ibl"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.hd.inf"}}]
-tellraw @s [{"text":"躯干","color":"yellow"},{"text":"钝 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ts.blunt"}},{"text":" 撕 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ts.lac"}},{"text":" 烧 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ts.burn"}},{"text":"  ｜ ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ts.bleed"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.ts.ibl"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.ts.inf"}}]
-tellraw @s [{"text":"左臂","color":"yellow"},{"text":"钝 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.al.blunt"}},{"text":" 撕 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.al.lac"}},{"text":" 烧 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.al.burn"}},{"text":"  ｜ ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.al.bleed"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.al.ibl"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.al.inf"}}]
-tellraw @s [{"text":"右臂","color":"yellow"},{"text":"钝 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ar.blunt"}},{"text":" 撕 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ar.lac"}},{"text":" 烧 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ar.burn"}},{"text":"  ｜ ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ar.bleed"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.ar.ibl"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.ar.inf"}}]
-tellraw @s [{"text":"左腿","color":"yellow"},{"text":"钝 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ll.blunt"}},{"text":" 撕 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ll.lac"}},{"text":" 烧 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ll.burn"}},{"text":"  ｜ ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.ll.bleed"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.ll.ibl"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.ll.inf"}}]
-tellraw @s [{"text":"右腿","color":"yellow"},{"text":"钝 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.lr.blunt"}},{"text":" 撕 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.lr.lac"}},{"text":" 烧 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.lr.burn"}},{"text":"  ｜ ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.lr.bleed"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.lr.ibl"}},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ht.lr.inf"}}]
-tellraw @s [{"text":"权重：头 20 / 躯干 30 / 双臂各 10 / 双腿各 15","color":"dark_gray"}]
-
-## ---- 加权与两个修饰器的实际取值 ----
-tellraw @s [{"text":"──── 加权与修饰器 ────","color":"aqua"}]
-tellraw @s [{"text":"加权内出血 ","color":"white"},{"score":{"name":"#sum","objective":"ht.const"}},{"text":"  → hardtrauma:ibl 总乘 −","color":"gray"},{"score":{"name":"#sum","objective":"ht.const"}},{"text":"%","color":"gray"}]
-tellraw @s [{"text":"加权感染   ","color":"white"},{"score":{"name":"#q","objective":"ht.const"}},{"text":"  → hardtrauma:inf 加型 −","color":"gray"},{"score":{"name":"#q","objective":"ht.const"}},{"text":" 的十分之一 HP","color":"gray"}]
-tellraw @s [{"text":"全局失血速率 ","color":"white"},{"score":{"name":"@s","objective":"ht.bleed"}},{"text":" / 20（六部位之和，÷20 即每秒掉血）","color":"gray"}]
-
-## 当前血量：取整后播报，方便直接和下面的预测上限对照
-execute store result score #hp ht.const run data get entity @s Health 1
-tellraw @s [{"text":"当前血量   ","color":"white"},{"score":{"name":"#hp","objective":"ht.const"}},{"text":" HP","color":"gray"}]
-
-## ---- 预测上限 ----
-tellraw @s [{"text":"──── 预测生命上限 ────","color":"aqua"}]
-tellraw @s [{"text":"(20 − ","color":"gray"},{"score":{"name":"#q","objective":"ht.const"}},{"text":"×0.1) × (1 − ","color":"gray"},{"score":{"name":"#sum","objective":"ht.const"}},{"text":"%) = ","color":"gray"},{"score":{"name":"#di","objective":"ht.const"}},{"text":".","color":"white"},{"score":{"name":"#df","objective":"ht.const"}},{"text":" HP","color":"white"}]
-
-## ---- 与 recalc 已挂上的上限对账 ----
-tellraw @s [{"text":"recalc 已挂上限 ","color":"gray"},{"score":{"name":"@s","objective":"ht.max.cache"}},{"text":" HP","color":"gray"}]
-execute if score #di ht.const = @s ht.max.cache run tellraw @s [{"text":"OK  修饰器与当前指标同步","color":"green"}]
-execute unless score #di ht.const = @s ht.max.cache run tellraw @s [{"text":"!!  缓存滞后 —— 分数变了但修饰器没重挂，跑一次 /function hardtrauma:recalc/effect","color":"red"}]
-
-## ---- 症状阈值预览（按公式复述，不读实体效果）----
-tellraw @s [{"text":"──── 症状阈值 ────","color":"aqua"}]
-execute if score #sum ht.const matches ..29 run tellraw @s [{"text":"内出血 < 30：无","color":"dark_gray"}]
-execute if score #sum ht.const matches 30..69 run tellraw @s [{"text":"内出血 30–69：攻击力 −4、移速 −15%、跳跃 −15%","color":"yellow"}]
-execute if score #sum ht.const matches 70.. run tellraw @s [{"text":"内出血 ≥ 70：攻击力 −8、移速 −30%、跳跃 −30%","color":"red"}]
-execute if score #q ht.const matches ..29 run tellraw @s [{"text":"感染 < 30：无","color":"dark_gray"}]
-execute if score #q ht.const matches 30..69 run tellraw @s [{"text":"感染 30–69：反胃 + 中毒 I","color":"yellow"}]
-execute if score #q ht.const matches 70.. run tellraw @s [{"text":"感染 ≥ 70：反胃 + 中毒 II","color":"red"}]
+## ---- 视图下方：出血与骨折/夹板状态 ----
+tellraw @s [{"text":"── 状态 ──","color":"dark_aqua"}]
+execute if score @s ht.hd.bleed matches 1.. run tellraw @s [{"text":"头部","color":"yellow"},{"text":" 出血 ","color":"red"},{"score":{"name":"@s","objective":"ht.hd.bleed"},"color":"white"}]
+execute if score @s ht.ts.bleed matches 1.. run tellraw @s [{"text":"躯干","color":"yellow"},{"text":" 出血 ","color":"red"},{"score":{"name":"@s","objective":"ht.ts.bleed"},"color":"white"}]
+execute if score @s ht.al.bleed matches 1.. run tellraw @s [{"text":"左臂","color":"yellow"},{"text":" 出血 ","color":"red"},{"score":{"name":"@s","objective":"ht.al.bleed"},"color":"white"}]
+execute if score @s ht.ar.bleed matches 1.. run tellraw @s [{"text":"右臂","color":"yellow"},{"text":" 出血 ","color":"red"},{"score":{"name":"@s","objective":"ht.ar.bleed"},"color":"white"}]
+execute if score @s ht.ll.bleed matches 1.. run tellraw @s [{"text":"左腿","color":"yellow"},{"text":" 出血 ","color":"red"},{"score":{"name":"@s","objective":"ht.ll.bleed"},"color":"white"}]
+execute if score @s ht.lr.bleed matches 1.. run tellraw @s [{"text":"右腿","color":"yellow"},{"text":" 出血 ","color":"red"},{"score":{"name":"@s","objective":"ht.lr.bleed"},"color":"white"}]
+execute if score @s ht.bleed matches ..0 run tellraw @s [{"text":"无活动性出血","color":"dark_gray"}]
+execute if entity @s[tag=ht.frac.ll,tag=!ht.splint.ll] run tellraw @s [{"text":"左腿 骨折（未固定）","color":"red"}]
+execute if entity @s[tag=ht.frac.ll,tag=ht.splint.ll] run tellraw @s [{"text":"左腿 骨折（已固定 ","color":"yellow"},{"score":{"name":"@s","objective":"ht.ll.frac"},"color":"white"},{"text":" / 120 秒）","color":"yellow"}]
+execute if entity @s[tag=ht.splint.ll,tag=!ht.frac.ll] run tellraw @s [{"text":"左腿 夹板（无骨折）","color":"aqua"}]
+execute if entity @s[tag=ht.frac.lr,tag=!ht.splint.lr] run tellraw @s [{"text":"右腿 骨折（未固定）","color":"red"}]
+execute if entity @s[tag=ht.frac.lr,tag=ht.splint.lr] run tellraw @s [{"text":"右腿 骨折（已固定 ","color":"yellow"},{"score":{"name":"@s","objective":"ht.lr.frac"},"color":"white"},{"text":" / 120 秒）","color":"yellow"}]
+execute if entity @s[tag=ht.splint.lr,tag=!ht.frac.lr] run tellraw @s [{"text":"右腿 夹板（无骨折）","color":"aqua"}]
+execute if entity @s[tag=ht.frac.al,tag=!ht.splint.al] run tellraw @s [{"text":"左臂 骨折（未固定）","color":"red"}]
+execute if entity @s[tag=ht.frac.al,tag=ht.splint.al] run tellraw @s [{"text":"左臂 骨折（已固定 ","color":"yellow"},{"score":{"name":"@s","objective":"ht.al.frac"},"color":"white"},{"text":" / 120 秒）","color":"yellow"}]
+execute if entity @s[tag=ht.splint.al,tag=!ht.frac.al] run tellraw @s [{"text":"左臂 夹板（无骨折）","color":"aqua"}]
+execute if entity @s[tag=ht.frac.ar,tag=!ht.splint.ar] run tellraw @s [{"text":"右臂 骨折（未固定）","color":"red"}]
+execute if entity @s[tag=ht.frac.ar,tag=ht.splint.ar] run tellraw @s [{"text":"右臂 骨折（已固定 ","color":"yellow"},{"score":{"name":"@s","objective":"ht.ar.frac"},"color":"white"},{"text":" / 120 秒）","color":"yellow"}]
+execute if entity @s[tag=ht.splint.ar,tag=!ht.frac.ar] run tellraw @s [{"text":"右臂 夹板（无骨折）","color":"aqua"}]
+execute unless entity @s[tag=ht.frac.ll] unless entity @s[tag=ht.splint.ll] unless entity @s[tag=ht.frac.lr] unless entity @s[tag=ht.splint.lr] unless entity @s[tag=ht.frac.al] unless entity @s[tag=ht.splint.al] unless entity @s[tag=ht.frac.ar] unless entity @s[tag=ht.splint.ar] run tellraw @s [{"text":"四肢无骨折与夹板","color":"dark_gray"}]

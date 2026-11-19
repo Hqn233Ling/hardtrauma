@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:fern"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:item/use_herb"
+  }
+}

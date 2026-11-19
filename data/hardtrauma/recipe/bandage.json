@@ -19,7 +19,7 @@
       },
       "minecraft:lore": [
         {
-          "text": "清除一个部位的撕裂伤与失血",
+          "text": "停止一个部位的失血（烧伤 −10，撕裂伤每秒 −1 收口）",
           "color": "gray",
           "italic": false
         },

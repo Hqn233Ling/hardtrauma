@@ -1,0 +1,12 @@
+## 左臂 · 夹板：固定该部位的骨折
+##
+## 夹板只打标签、不改伤情：骨折标签留着，愈合计时继续走，减益由 recalc/frac 立刻摘掉。
+## 已经有夹板就报错返回（重复使用没有意义）；没有骨折也允许固定，只是暂时没有效果。
+
+execute if entity @s[tag=ht.splint.al] run return run tellraw @s [{"text":"[夹板]","color":"red"},{"text":" 左臂已经固定过了","color":"gray"}]
+
+tag @s add ht.splint.al
+function hardtrauma:recalc/frac
+function hardtrauma:recalc/splint
+execute if entity @s[tag=ht.frac.al] run tellraw @s [{"text":"[夹板]","color":"gold"},{"text":" 左臂：夹板已固定，120 秒后骨折痊愈","color":"gray"}]
+execute unless entity @s[tag=ht.frac.al] run tellraw @s [{"text":"[夹板]","color":"gold"},{"text":" 左臂：夹板已固定（该部位没有骨折）","color":"gray"}]

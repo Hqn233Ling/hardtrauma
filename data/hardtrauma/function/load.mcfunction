@@ -84,11 +84,25 @@ scoreboard objectives add ht.const dummy
 scoreboard objectives add ht.diag.cd dummy
 
 ## ── 绷带部位选择 ──
-## ht.pick 是 trigger 型：dialog 按钮执行 /trigger（权限 0），普通玩家也能点
+## ht.bandage.pick 是 trigger 型：dialog 按钮执行 /trigger（权限 0），普通玩家也能点
 ## 值 1-6 对应 头/躯干/左臂/右臂/左腿/右腿，tick 发现非零后交给 item/bandage/apply 结算
-scoreboard objectives add ht.pick trigger
-## 1 = 刚消耗过一次绷带，允许结算一次；结算后归 0，防止手打 /trigger 白嫖清理
-scoreboard objectives add ht.armed dummy
+## 名字带物品前缀：将来再加"选部位"类物品时各用各的 objective，不会和绷带互相串台
+scoreboard objectives add ht.bandage.pick trigger
+
+## ── 骨折与夹板 ──
+## ht.<部位>.frac：该部位骨折愈合的已计时秒数（0-120），只有「骨折 + 夹板」同时成立时才走表
+## ht.splint.pick：夹板弹窗的部位选择，trigger 型，和绷带/剪刀各用各的
+scoreboard objectives add ht.ll.frac dummy
+scoreboard objectives add ht.lr.frac dummy
+scoreboard objectives add ht.al.frac dummy
+scoreboard objectives add ht.ar.frac dummy
+scoreboard objectives add ht.splint.pick trigger
+
+## ── 手术剪刀：部位选择与右键冷却 ──
+## ht.scissors.pick 同样是 trigger 型，和绷带各用各的（同类物品不共用一个选择值）
+## ht.scissors.cd 只挡「一直按着右键」：using_item 在 using 期间每刻都触发，不挡会每刻重开窗口
+scoreboard objectives add ht.scissors.pick trigger
+scoreboard objectives add ht.scissors.cd dummy
 
 scoreboard players set #tick ht.timer 0
 scoreboard players set #regen ht.timer 0

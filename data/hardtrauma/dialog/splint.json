@@ -1,0 +1,91 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "夹板 · 选择肢体",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "选择一条肢体固定：骨折减益立刻消失；固定期间该肢体按包扎 2 倍压低（腿 −20% 移速，臂 −20% 攻速与触及），但钝器伤每秒 −1。\n继续保持固定 120 秒即可痊愈；中途拆掉夹板，计时会暂停。",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": {
+        "text": "左臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "左臂：固定这里的骨折",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.splint.pick set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "右臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "右臂：固定这里的骨折",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.splint.pick set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "左腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "左腿：固定这里的骨折",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.splint.pick set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "右腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "右腿：固定这里的骨折",
+        "color": "gray"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.splint.pick set 4"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "text": "取消",
+      "color": "gray"
+    },
+    "width": 300,
+    "action": {
+      "type": "run_command",
+      "command": "trigger ht.splint.pick set 0"
+    }
+  }
+}

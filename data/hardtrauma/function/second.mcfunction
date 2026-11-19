@@ -10,11 +10,26 @@ scoreboard players add #bleed ht.timer 1
 execute if score #bleed ht.timer matches 5.. as @a[scores={ht.bleed=1..}] run function hardtrauma:bleed/damage
 execute if score #bleed ht.timer matches 5.. run scoreboard players set #bleed ht.timer 0
 
+## 骨折愈合计时：只有「骨折 + 夹板固定」同时成立的部位才会走表（先结算，下面重算才读到最新标签）
+function hardtrauma:frac/heal
+
+## 夹板固定中的肢体继续退钝器伤：每秒 −1（同样先结算，重算读到的是新数值）
+execute as @a run function hardtrauma:splint/mend
+
+## 绷带收口：包扎中的部位每秒撕裂伤 −1（伤口归零的同一秒撤掉止血标记）
+execute as @a run function hardtrauma:bandage/mend
+
+## 原版药水联动：生命恢复退内出血与撕裂，抗性提升退钝器，抗火退烧伤
+execute as @a run function hardtrauma:effect/mend
+
 ## 两条系统后果：每秒刷新伴随效果与上限（数值未变时不会重复写属性）
 execute as @a run function hardtrauma:recalc/effect
 
 ## 诊断道具冷却递减
 execute as @a[scores={ht.diag.cd=1..}] run scoreboard players remove @s ht.diag.cd 1
+
+## 手术剪刀右键冷却递减
+execute as @a[scores={ht.scissors.cd=1..}] run scoreboard players remove @s ht.scissors.cd 1
 
 ## 伤口自愈：每 30 秒一次
 scoreboard players add #regen ht.timer 1

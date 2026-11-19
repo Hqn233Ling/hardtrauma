@@ -6,23 +6,101 @@
 scoreboard players set @s ht.bleed 0
 
 ## 上限复位：摘修饰器（含死亡后残留），基础值回到默认 20
-execute if entity @s[tag=ht.mod] run attribute @s minecraft:max_health modifier remove hardtrauma:ibl
-execute if entity @s[tag=ht.mod] run attribute @s minecraft:max_health modifier remove hardtrauma:inf
-tag @s remove ht.mod
+## 没挂过的修饰器摘除只是命令失败，函数内静默，所以不需要「挂过没」的判断
+attribute @s minecraft:max_health modifier remove hardtrauma:ibl
+attribute @s minecraft:max_health modifier remove hardtrauma:inf
 attribute @s minecraft:max_health base reset
 
 ## 内出血伴随状态复位：三条属性修饰器一并摘掉（死亡后不会自然过期）
-execute if entity @s[tag=ht.mod.ibl] run attribute @s minecraft:attack_damage modifier remove hardtrauma:ibl_weak
-execute if entity @s[tag=ht.mod.ibl] run attribute @s minecraft:movement_speed modifier remove hardtrauma:ibl_slow
-execute if entity @s[tag=ht.mod.ibl] run attribute @s minecraft:jump_strength modifier remove hardtrauma:ibl_jump
-tag @s remove ht.mod.ibl
+attribute @s minecraft:attack_damage modifier remove hardtrauma:ibl_weak
+attribute @s minecraft:movement_speed modifier remove hardtrauma:ibl_slow
+attribute @s minecraft:jump_strength modifier remove hardtrauma:ibl_jump
+
+## 钝器部位后果复位：腿部各 1 条、手部各 3 条（同样不随死亡过期）
+attribute @s minecraft:movement_speed modifier remove hardtrauma:blunt_ll_slow
+attribute @s minecraft:movement_speed modifier remove hardtrauma:blunt_lr_slow
+attribute @s minecraft:attack_speed modifier remove hardtrauma:blunt_al_atk
+attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:blunt_al_ent
+attribute @s minecraft:block_interaction_range modifier remove hardtrauma:blunt_al_blk
+attribute @s minecraft:attack_speed modifier remove hardtrauma:blunt_ar_atk
+attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:blunt_ar_ent
+attribute @s minecraft:block_interaction_range modifier remove hardtrauma:blunt_ar_blk
+
+## 包扎部位减益复位：止血标记在下面被撤掉，这里顺手把修饰器也摘干净
+attribute @s minecraft:movement_speed modifier remove hardtrauma:bandage_ll_slow
+attribute @s minecraft:jump_strength modifier remove hardtrauma:bandage_ll_slow
+attribute @s minecraft:step_height modifier remove hardtrauma:bandage_ll_slow
+attribute @s minecraft:movement_speed modifier remove hardtrauma:bandage_lr_slow
+attribute @s minecraft:jump_strength modifier remove hardtrauma:bandage_lr_slow
+attribute @s minecraft:step_height modifier remove hardtrauma:bandage_lr_slow
+attribute @s minecraft:attack_speed modifier remove hardtrauma:bandage_al_atk
+attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:bandage_al_ent
+attribute @s minecraft:block_interaction_range modifier remove hardtrauma:bandage_al_blk
+attribute @s minecraft:attack_speed modifier remove hardtrauma:bandage_ar_atk
+attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:bandage_ar_ent
+attribute @s minecraft:block_interaction_range modifier remove hardtrauma:bandage_ar_blk
+
+## 骨折减益复位：四肢各 3 条（同样不随死亡过期）
+attribute @s minecraft:movement_speed modifier remove hardtrauma:frac_ll_slow
+attribute @s minecraft:jump_strength modifier remove hardtrauma:frac_ll_slow
+attribute @s minecraft:step_height modifier remove hardtrauma:frac_ll_slow
+attribute @s minecraft:movement_speed modifier remove hardtrauma:frac_lr_slow
+attribute @s minecraft:jump_strength modifier remove hardtrauma:frac_lr_slow
+attribute @s minecraft:step_height modifier remove hardtrauma:frac_lr_slow
+attribute @s minecraft:attack_speed modifier remove hardtrauma:frac_al_atk
+attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:frac_al_ent
+attribute @s minecraft:block_interaction_range modifier remove hardtrauma:frac_al_blk
+attribute @s minecraft:attack_speed modifier remove hardtrauma:frac_ar_atk
+attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:frac_ar_ent
+attribute @s minecraft:block_interaction_range modifier remove hardtrauma:frac_ar_blk
+
+## 夹板负担复位：四肢各 3 条（标签在下面一并撤掉）
+attribute @s minecraft:movement_speed modifier remove hardtrauma:splint_ll_slow
+attribute @s minecraft:jump_strength modifier remove hardtrauma:splint_ll_slow
+attribute @s minecraft:step_height modifier remove hardtrauma:splint_ll_slow
+attribute @s minecraft:movement_speed modifier remove hardtrauma:splint_lr_slow
+attribute @s minecraft:jump_strength modifier remove hardtrauma:splint_lr_slow
+attribute @s minecraft:step_height modifier remove hardtrauma:splint_lr_slow
+attribute @s minecraft:attack_speed modifier remove hardtrauma:splint_al_atk
+attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:splint_al_ent
+attribute @s minecraft:block_interaction_range modifier remove hardtrauma:splint_al_blk
+attribute @s minecraft:attack_speed modifier remove hardtrauma:splint_ar_atk
+attribute @s minecraft:entity_interaction_range modifier remove hardtrauma:splint_ar_ent
+attribute @s minecraft:block_interaction_range modifier remove hardtrauma:splint_ar_blk
+
+## 骨折与夹板：标签、愈合计时一并归零（死亡不留下永久残疾）
+tag @s remove ht.frac.al
+tag @s remove ht.frac.ar
+tag @s remove ht.frac.ll
+tag @s remove ht.frac.lr
+tag @s remove ht.splint.al
+tag @s remove ht.splint.ar
+tag @s remove ht.splint.ll
+tag @s remove ht.splint.lr
+scoreboard players set @s ht.al.frac 0
+scoreboard players set @s ht.ar.frac 0
+scoreboard players set @s ht.ll.frac 0
+scoreboard players set @s ht.lr.frac 0
+
+## 止血标记不随分数归零，死亡时一并撤掉（否则该部位以后永不流血）
+tag @s remove ht.stop.hd
+tag @s remove ht.stop.ts
+tag @s remove ht.stop.al
+tag @s remove ht.stop.ar
+tag @s remove ht.stop.ll
+tag @s remove ht.stop.lr
 
 scoreboard players set @s ht.cache.ibl -1
 scoreboard players set @s ht.cache.inf -1
 
-## 绷带 dialog 的临时状态：选择值与「刚用过绷带」标记一并清掉
-scoreboard players set @s ht.pick 0
-scoreboard players set @s ht.armed 0
+## 绷带 dialog 的临时选择值一并清掉
+scoreboard players set @s ht.bandage.pick 0
+
+## 手术剪刀 dialog 的临时选择值（冷却不必清，它只是个短计时）
+scoreboard players set @s ht.scissors.pick 0
+
+## 夹板 dialog 的临时选择值
+scoreboard players set @s ht.splint.pick 0
 
 ## 头
 scoreboard players set @s ht.hd.blunt 0

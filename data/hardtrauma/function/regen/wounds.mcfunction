@@ -19,6 +19,15 @@ execute if score @s ht.ar.lac matches 1.. run scoreboard players remove @s ht.ar
 execute if score @s ht.ll.lac matches 1.. run scoreboard players remove @s ht.ll.lac 1
 execute if score @s ht.lr.lac matches 1.. run scoreboard players remove @s ht.lr.lac 1
 
+## 撕裂归零后撤掉该部位的止血标记：绷带打的 ht.stop 只负责「这个伤口别再流血」，
+## 伤口好了标记就该走，否则该部位以后新受的伤也永远不会流血
+execute if score @s ht.hd.lac matches ..0 run tag @s remove ht.stop.hd
+execute if score @s ht.ts.lac matches ..0 run tag @s remove ht.stop.ts
+execute if score @s ht.al.lac matches ..0 run tag @s remove ht.stop.al
+execute if score @s ht.ar.lac matches ..0 run tag @s remove ht.stop.ar
+execute if score @s ht.ll.lac matches ..0 run tag @s remove ht.stop.ll
+execute if score @s ht.lr.lac matches ..0 run tag @s remove ht.stop.lr
+
 ## 烧伤
 execute if score @s ht.hd.burn matches 1.. run scoreboard players remove @s ht.hd.burn 1
 execute if score @s ht.ts.burn matches 1.. run scoreboard players remove @s ht.ts.burn 1

@@ -1,5 +1,12 @@
-## 绷带结算：清空左腿的撕裂伤与失血
-## 失血是派生量，lac 归零后由 bleed/derive 一并归零，不需要单独写
-scoreboard players set @s ht.ll.lac 0
+## 左腿 · 绷带：停止该部位失血、烧伤 −10；撕裂伤此后每秒 −1 慢慢收口
+##
+## 失血是派生量（lac ÷ 5），所以「清零」不是写分数，而是打 ht.stop 让该部位速率归零；
+## 绷带不再一次削掉撕裂伤，改由 bandage/mend 每秒 −1 把伤口合上，收口期间速率自然变小。
+## 不回血，对钝器与内出血无效。
+scoreboard players remove @s ht.ll.burn 10
+execute if score @s ht.ll.burn matches ..0 run scoreboard players set @s ht.ll.burn 0
+tag @s add ht.stop.ll
+## 包扎即刻生效：顺手对账一次减益，不用等下一秒的定时对账
+function hardtrauma:recalc/bandage
 function hardtrauma:bleed/derive
-tellraw @s [{"text":"[绷带]","color":"gold"},{"text":" 左腿已处理：撕裂伤与失血清零","color":"gray"}]
+tellraw @s [{"text":"[绷带]","color":"gold"},{"text":" 左腿：失血已停止、烧伤 −10，撕裂伤开始收口","color":"gray"}]

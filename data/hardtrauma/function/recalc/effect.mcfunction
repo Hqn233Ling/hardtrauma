@@ -1,7 +1,7 @@
-## 施加两条系统后果：重算上限 + 挂伴随状态
+## 施加系统后果：重算上限 + 挂伴随状态 + 钝器伤的部位后果
 ##
 ## 加权值由 recalc/sum 算出：#sum 内出血、#q 感染
-## 维护：改动任何 ht.<部位>.ibl / .inf 或严重度后，调用本函数。
+## 维护：改动任何 ht.<部位>.blunt / .ibl / .inf 后，调用本函数。
 
 function hardtrauma:recalc/sum
 
@@ -16,3 +16,15 @@ function hardtrauma:recalc/max
 execute if score #q ht.const matches 30.. run effect give @s minecraft:nausea 3 0 true
 execute if score #q ht.const matches 30.. run effect give @s minecraft:poison 3 0 true
 execute if score #q ht.const matches 70.. run effect give @s minecraft:poison 3 1 true
+
+## 钝器伤的部位后果：腿/手走属性修饰器，头部走失明掷点（每秒幂等对账，不带缓存）
+function hardtrauma:recalc/blunt
+
+## 包扎部位的后果：ht.stop.<部位> 存在时按钝器伤 I 级压低该部位（同样每秒幂等对账）
+function hardtrauma:recalc/bandage
+
+## 骨折后果：骨折且没有夹板固定的部位，六条属性整体 ×0.3（同样每秒幂等对账）
+function hardtrauma:recalc/frac
+
+## 夹板负担：绑着夹板的肢体按绷带的两倍压低（同样每秒幂等对账，与骨折减益互斥）
+function hardtrauma:recalc/splint
