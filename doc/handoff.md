@@ -13,7 +13,13 @@ Minecraft Java **26.3** 写实伤情系统数据包（失血 / 内出血 / 感�
 | 项目根（**唯一权威**） | `D:\Minecraft\.minecraft\versions\26.3-Fabric 0.20.1\saves\hardtrauma_datapack\datapacks\hardtrauma` |
 | 版本 / 格式 | MC 26.3；`pack.mcmeta` = `min_format [121,0]` / `max_format 121`（无 `pack_format` 键） |
 | 文件数 | 326（不含 `.git`） |
-| git | HEAD `0654f45`，**176 项未提交**（本会话及之前的改动都还没提交） |
+| git | HEAD `8a28422`（26.3 全部改动已提交并推送到 `origin/main`），工作区干净 |
+| 远程 | `https://github.com/Hqn233Ling/hardtrauma`（**private**）；版本线见下 |
+
+| 分支 / 标签 | 游戏版本 | 格式 | 状态 |
+| --- | --- | --- | --- |
+| `main` | **26.3** | 121 | 现行开发线 |
+| `legacy/26.2`（标签 `26.2-final`） | 26.2 | 107 | **已停止更新**，仅存档/回滚，README 顶部有归档横幅 |
 
 最近五轮改动（均已本地验证，**服务器 `/reload` 未复验**）：
 
@@ -49,16 +55,17 @@ node "$root\tools\check-unload-coverage.mjs"  # 期望：未登记 0 项
 & 'C:\Users\Ling\.dsh\skills\datapack-development\scripts\lint-mcfunction.ps1' -Root $root -Quiet  # 期望：OK - no problems found
 ```
 
-再用 minecode 的 `check_pack_structure`（`version: '26.3'`）应得 `files_scanned 311 / issue_count 0`；改 JSON 后跑一次全树 `JSON.parse`。命令语法用 `validate_command` 逐条验，**不要**用它验 JSON 结构。
+再用 minecode 的 `check_pack_structure`（`version: '26.3'`）应得 `files_scanned 326 / issue_count 0`；改 JSON 后跑一次全树 `JSON.parse`。命令语法用 `validate_command` 逐条验，**不要**用它验 JSON 结构。
 
 ## 未完成 / 下一步
 
-1. **提交**这 173 项改动（用户尚未要求，别自动 commit/push）。
+1. ~~提交改动~~ —— 已完成：`8a28422` 提交并推送到 `origin/main`；26.2 归档在 `legacy/26.2` + 标签 `26.2-final`。**以后仍未明确要求就不要自动 commit/push。**
 2. `doc/github-upload.md` 第 **41**、**145** 行仍是旧路径 `…\26.3\saves\新的世界\…`，迁移后已失效，待改成新根。
 3. 服务器复验：把包拷到服务器 `datapacks/` 后 `/reload`，确认无 `Failed to load registries`（上次修的是 36 个 hurt 进度的 `type.tags[].id` 缺 `#`）。
-4. 26.2 副本未同步后五轮改动（它是回滚源，暂不动）。
-5. 可选：连锁上限 4 次（致命 90% 时 2/3 概率触顶）若想更长尾巴，把 36 个分发函数里的 `matches 4..` 调大。
-6. 可选：`use_cooldown` 附带 1 刻冷却；若想完全无副作用，可试 `seconds: 0.0`（未验证）。
+4. 26.2 副本（`…\26.2-Fabric 0.19.3\…`）是**未提交的脏工作树**，内容已归档为 `legacy/26.2`；它是回滚源，暂不动。
+5. **实机复验两条行为假设**：① 五个 `global/*` 进度确实触发（`/damage @s 4 minecraft:mob_attack by <僵尸>`）；② 举盾完全格挡时 `taken = 0`、不传染。
+6. 可选：连锁上限 4 次（致命 90% 时 2/3 概率触顶）若想更长尾巴，把 36 个分发函数里的 `matches 4..` 调大。
+7. 可选：`use_cooldown` 附带 1 刻冷却；若想完全无副作用，可试 `seconds: 0.0`（未验证）。
 
 ## 坑
 
