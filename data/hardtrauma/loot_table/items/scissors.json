@@ -6,19 +6,23 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:iron_pickaxe",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
+              "type": "minecraft:set_components",
               "components": {
+                "minecraft:use_cooldown": {
+                  "seconds": 0.05,
+                  "cooldown_group": "hardtrauma:scissors"
+                },
                 "minecraft:item_name": {
                   "text": "手术剪刀"
                 },
-                "item_model":"shears",
+                "item_model": "shears",
                 "minecraft:max_damage": 64,
                 "minecraft:unbreakable": {},
                 "minecraft:tool": {
                   "rules": [],
-                  "default_mining_speed": 1.0,
+                  "default_mining_speed": 1,
                   "damage_per_block": 0,
                   "can_destroy_blocks_in_creative": false
                 },
@@ -37,8 +41,16 @@
                     "text": "拆掉后该部位的失血与包扎减益一并恢复",
                     "color": "dark_gray",
                     "italic": false
+                  },
+                  {
+                    "text": "下蹲右键：切开引流（内出血 -100，撕裂伤 +60）",
+                    "color": "dark_gray",
+                    "italic": false
                   }
-                ]
+                ],
+                "minecraft:custom_data": {
+                  "hardtrauma": "scissors"
+                }
               }
             }
           ]

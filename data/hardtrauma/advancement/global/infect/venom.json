@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "hurt": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "#hardtrauma:global/melee",
+                "expected": true
+              }
+            ],
+            "source_entity": {
+              "minecraft:entity_type": [
+                "minecraft:spider",
+                "minecraft:cave_spider"
+              ]
+            }
+          },
+          "taken": {
+            "min": 0.5
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:global/infect/venom"
+  }
+}

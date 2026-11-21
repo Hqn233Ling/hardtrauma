@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "hurt": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "#hardtrauma:global/melee",
+                "expected": true
+              }
+            ],
+            "source_entity": {
+              "minecraft:entity_type": [
+                "minecraft:warden"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:global/ibl/warden_melee"
+  }
+}

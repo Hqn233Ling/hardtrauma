@@ -2,8 +2,8 @@
 
 scoreboard players set #regen ht.timer 0
 
-execute as @a run function hardtrauma:progress/tick
+execute as @a[tag=hqn.active] run function hardtrauma:progress/tick
 
-execute as @a run function hardtrauma:regen/wounds
+execute as @a[tag=hqn.active] run function hardtrauma:regen/wounds
 
-execute as @a run function hardtrauma:recalc/effect
+execute as @a[tag=hqn.active] run function hardtrauma:recalc/effect

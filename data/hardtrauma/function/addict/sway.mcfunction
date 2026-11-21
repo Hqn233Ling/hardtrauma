@@ -12,10 +12,10 @@ execute store result score #pitch ht.const run random value 1..3
 scoreboard players remove #yaw ht.const 3
 scoreboard players remove #pitch ht.const 2
 
-execute if score #yaw ht.const matches -2 run function hardtrauma:addict/sway_yaw {yaw:"-2"}
-execute if score #yaw ht.const matches -1 run function hardtrauma:addict/sway_yaw {yaw:"-1"}
-execute if score #yaw ht.const matches 1 run function hardtrauma:addict/sway_yaw {yaw:"1"}
-execute if score #yaw ht.const matches 2 run function hardtrauma:addict/sway_yaw {yaw:"2"}
+execute if score #yaw ht.const matches -2 at @s run function hardtrauma:addict/sway_yaw {yaw:"-5"}
+execute if score #yaw ht.const matches -1 at @s run function hardtrauma:addict/sway_yaw {yaw:"-3"}
+execute if score #yaw ht.const matches 1 at @s run function hardtrauma:addict/sway_yaw {yaw:"3"}
+execute if score #yaw ht.const matches 2 at @s run function hardtrauma:addict/sway_yaw {yaw:"5"}
 
-execute if score #pitch ht.const matches -1 run function hardtrauma:addict/sway_pitch {pitch:"-1"}
-execute if score #pitch ht.const matches 1 run function hardtrauma:addict/sway_pitch {pitch:"1"}
+execute if score #pitch ht.const matches -1 at @s run function hardtrauma:addict/sway_pitch {pitch:"-6"}
+execute if score #pitch ht.const matches 1 at @s run function hardtrauma:addict/sway_pitch {pitch:"6"}

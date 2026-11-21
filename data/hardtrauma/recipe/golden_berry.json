@@ -8,6 +8,10 @@
     "id": "minecraft:glow_berries",
     "count": 1,
     "components": {
+      "minecraft:use_cooldown": {
+        "seconds": 0.05,
+        "cooldown_group": "hardtrauma:golden_berry"
+      },
       "minecraft:item_name": {
         "text": "金浆果",
         "color": "gold"

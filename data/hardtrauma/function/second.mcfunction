@@ -3,33 +3,50 @@
 scoreboard players set #tick ht.timer 0
 
 ## 失血速率：速率型，每秒由各部位撕裂伤重算覆盖（先派生再扣血，同一秒内生效）
-execute as @a run function hardtrauma:bleed/derive
+execute as @a[tag=hqn.active] run function hardtrauma:bleed/derive
 
 ## 出血扣血：5 秒间隔结算
 scoreboard players add #bleed ht.timer 1
-execute if score #bleed ht.timer matches 5.. as @a[scores={ht.bleed=1..}] run function hardtrauma:bleed/damage
+execute if score #bleed ht.timer matches 5.. as @a[tag=hqn.active,scores={ht.bleed=1..}] run function hardtrauma:bleed/damage
 execute if score #bleed ht.timer matches 5.. run scoreboard players set #bleed ht.timer 0
+
+## 内出血 / 感染自增长：每 5 秒一次，> 0 的分数 ×1.5 / ×1.1（先结算，下面重算读到的是新数值）
+scoreboard players add #grow ht.timer 1
+execute if score #grow ht.timer matches 5.. as @a[tag=hqn.active] run function hardtrauma:progress/grow
+execute if score #grow ht.timer matches 5.. run scoreboard players set #grow ht.timer 0
 
 ## 骨折愈合计时：只有「骨折 + 夹板固定」同时成立的部位才会走表（先结算，下面重算才读到最新标签）
 function hardtrauma:frac/heal
 
 ## 夹板固定中的肢体继续退钝器伤：每秒 −1（同样先结算，重算读到的是新数值）
-execute as @a run function hardtrauma:splint/mend
+execute as @a[tag=hqn.active] run function hardtrauma:splint/mend
 
 ## 绷带收口：包扎中的部位每秒撕裂伤 −1（伤口归零的同一秒撤掉止血标记）
-execute as @a run function hardtrauma:bandage/mend
+execute as @a[tag=hqn.active] run function hardtrauma:bandage/mend
 
 ## 原版药水联动：生命恢复退内出血与撕裂，抗性提升退钝器，抗火退烧伤
-execute as @a run function hardtrauma:effect/mend
+execute as @a[tag=hqn.active] run function hardtrauma:effect/mend
+
+## 疼痛值：每秒由 18 个伤情单元重算覆盖（放在各条退化之后，读到的是这一秒结算完的伤情）
+execute as @a[tag=hqn.active] run function hardtrauma:pain/recalc
 
 ## 成瘾值：每秒 >0 则 +2、<=0 则 -1，并结算抖视角与反胃 / 凋零
-execute as @a run function hardtrauma:addict/tick
+execute as @a[tag=hqn.active] run function hardtrauma:addict/tick
 
 ## 两条系统后果：每秒刷新伴随效果与上限（数值未变时不会重复写属性）
-execute as @a run function hardtrauma:recalc/effect
+execute as @a[tag=hqn.active] run function hardtrauma:recalc/effect
+
+## 受伤连锁深度：每 1 秒窗口清零，所以「额外施加」最多叠 4 次
+execute as @a[tag=hqn.active] run scoreboard players set @s ht.chain 0
+
+## 总开关：没带 hqn.active 的玩家摘掉全部属性修饰器（关掉只跑一次，缓存 −1 作标记）
+execute as @a[tag=!hqn.active,tag=!hqn.stop] run function hardtrauma:player/off
 
 ## 诊断道具冷却递减
 execute as @a[scores={ht.diag.cd=1..}] run scoreboard players remove @s ht.diag.cd 1
+
+## 止血钳右键冷却递减
+execute as @a[scores={ht.hemostat.cd=1..}] run scoreboard players remove @s ht.hemostat.cd 1
 
 ## 手术剪刀右键冷却递减
 execute as @a[scores={ht.scissors.cd=1..}] run scoreboard players remove @s ht.scissors.cd 1

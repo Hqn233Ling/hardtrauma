@@ -8,6 +8,10 @@
     "id": "minecraft:paper",
     "count": 1,
     "components": {
+      "minecraft:use_cooldown": {
+        "seconds": 0.05,
+        "cooldown_group": "hardtrauma:bandage"
+      },
       "minecraft:item_name": {
         "text": "绷带"
       },
@@ -28,7 +32,10 @@
           "color": "dark_gray",
           "italic": false
         }
-      ]
+      ],
+      "custom_data": {
+        "hardtrauma": "bandage"
+      }
     }
   }
 }

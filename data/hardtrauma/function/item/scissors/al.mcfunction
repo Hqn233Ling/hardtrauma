@@ -6,6 +6,12 @@
 
 execute unless entity @s[tag=ht.stop.al] unless entity @s[tag=ht.splint.al] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 左臂没有绷带或夹板","color":"gray"}]
 
+## 疼痛检定：疼痛越高越容易失手；失手时这一处什么都不拆，可以立刻重来
+function hardtrauma:pain/check
+execute if entity @s[tag=ht.pain.fail] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 手抖，左臂的包扎没剪开（失败率 ","color":"gray"},{"score":{"name":"#pain.need","objective":"ht.const"},"color":"white"},{"text":"%）；可以再试","color":"gray"}]
+## 处理该部位前先取下这一处的夹钳（只解这一处，其余部位照旧夹着，见 hemostat/release）
+function hardtrauma:hemostat/release {part:"al",name:"左臂"}
+
 tag @s remove ht.stop.al
 tag @s remove ht.splint.al
 function hardtrauma:recalc/bandage

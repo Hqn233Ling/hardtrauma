@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:iron_ingot",
+          "components": {
+            "minecraft:use_cooldown": {
+              "seconds": 0.05,
+              "cooldown_group": "hardtrauma:hemostat"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:item/use_hemostat"
+  }
+}

@@ -4,7 +4,13 @@
       "trigger": "minecraft:consume_item",
       "conditions": {
         "item": {
-          "items": "minecraft:paper"
+          "items": "minecraft:paper",
+          "components": {
+            "minecraft:use_cooldown": {
+              "seconds": 0.05,
+              "cooldown_group": "hardtrauma:bandage"
+            }
+          }
         }
       }
     }

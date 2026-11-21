@@ -7,7 +7,7 @@
           "type": {
             "tags": [
               {
-                "id": "hardtrauma:hit/lac_leg",
+                "id": "#hardtrauma:hit/lac_leg",
                 "expected": true
               }
             ]

@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "drink": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:golden_carrot"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:item/eat_golden_carrot"
+  }
+}

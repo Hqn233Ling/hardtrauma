@@ -1,0 +1,121 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "止血钳 · 夹持止血",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "选择一处夹住：该部位不再计入失血伤害。\n伤口本身不会好转，内出血与感染也照旧；夹持是「站着别动」的临时手段——位置一变，六个部位一起解除。\n用绷带 / 夹板 / 剪刀处理某一处时，会先取下那一处的夹钳（其余部位照旧夹着）。",
+      "color": "gray"
+    },
+    "width": 320
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": {
+        "text": "头",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "头：夹住这处出血（移动即解除）",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.hemostat.pick set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "躯干",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "躯干：夹住这处出血（移动即解除）",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.hemostat.pick set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "左臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "左臂：夹住这处出血（移动即解除）",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.hemostat.pick set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "右臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "右臂：夹住这处出血（移动即解除）",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.hemostat.pick set 4"
+      }
+    },
+    {
+      "label": {
+        "text": "左腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "左腿：夹住这处出血（移动即解除）",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.hemostat.pick set 5"
+      }
+    },
+    {
+      "label": {
+        "text": "右腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "右腿：夹住这处出血（移动即解除）",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.hemostat.pick set 6"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "text": "取消",
+      "color": "gray"
+    },
+    "width": 320,
+    "action": {
+      "type": "run_command",
+      "command": "trigger ht.hemostat.pick set 0"
+    }
+  }
+}

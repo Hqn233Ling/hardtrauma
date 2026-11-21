@@ -74,21 +74,6 @@ scoreboard players operation #p ht.const = @s ht.lr.lac
 scoreboard players operation #p ht.const /= #c20 ht.const
 scoreboard players operation @s ht.lr.inf += #p ht.const
 
-## ── 自然消退：每条进度每 30 秒 −1，最低 0 ──
-execute if score @s ht.hd.ibl matches 1.. run scoreboard players remove @s ht.hd.ibl 1
-execute if score @s ht.ts.ibl matches 1.. run scoreboard players remove @s ht.ts.ibl 1
-execute if score @s ht.al.ibl matches 1.. run scoreboard players remove @s ht.al.ibl 1
-execute if score @s ht.ar.ibl matches 1.. run scoreboard players remove @s ht.ar.ibl 1
-execute if score @s ht.ll.ibl matches 1.. run scoreboard players remove @s ht.ll.ibl 1
-execute if score @s ht.lr.ibl matches 1.. run scoreboard players remove @s ht.lr.ibl 1
-
-execute if score @s ht.hd.inf matches 1.. run scoreboard players remove @s ht.hd.inf 1
-execute if score @s ht.ts.inf matches 1.. run scoreboard players remove @s ht.ts.inf 1
-execute if score @s ht.al.inf matches 1.. run scoreboard players remove @s ht.al.inf 1
-execute if score @s ht.ar.inf matches 1.. run scoreboard players remove @s ht.ar.inf 1
-execute if score @s ht.ll.inf matches 1.. run scoreboard players remove @s ht.ll.inf 1
-execute if score @s ht.lr.inf matches 1.. run scoreboard players remove @s ht.lr.inf 1
-
 ## ── 封顶 100 ──
 execute if score @s ht.hd.ibl matches 101.. run scoreboard players set @s ht.hd.ibl 100
 execute if score @s ht.ts.ibl matches 101.. run scoreboard players set @s ht.ts.ibl 100

@@ -1,0 +1,121 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "手术剪刀 · 切割",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "切开一处引流：该部位内出血归零（−100），代价是撕裂伤 +60。\n动刀前过一次疼痛检定，疼痛越高越容易失手；失手则这一处什么都不做，可以再试。",
+      "color": "gray"
+    },
+    "width": 320
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": {
+        "text": "头",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "头：切开引流，内出血归零，撕裂伤 +60",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.cut set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "躯干",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "躯干：切开引流，内出血归零，撕裂伤 +60",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.cut set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "左臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "左臂：切开引流，内出血归零，撕裂伤 +60",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.cut set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "右臂",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "右臂：切开引流，内出血归零，撕裂伤 +60",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.cut set 4"
+      }
+    },
+    {
+      "label": {
+        "text": "左腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "左腿：切开引流，内出血归零，撕裂伤 +60",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.cut set 5"
+      }
+    },
+    {
+      "label": {
+        "text": "右腿",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "右腿：切开引流，内出血归零，撕裂伤 +60",
+        "color": "gray"
+      },
+      "width": 320,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "trigger ht.scissors.cut set 6"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "text": "取消",
+      "color": "gray"
+    },
+    "width": 320,
+    "action": {
+      "type": "run_command",
+      "command": "trigger ht.scissors.cut set 0"
+    }
+  }
+}

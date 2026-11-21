@@ -1,0 +1,85 @@
+## 疼痛值：由「全部位 × 全伤型」的 18 个伤情单元加权求和派生（每玩家每秒覆写）
+##
+## pain = Σ(伤值 × 部位权重 × 伤型权重) ÷ 250，上取整，封顶 100
+##   部位权重沿用生命上限那一套（合计 100）：头 20 / 躯干 30 / 双臂各 10 / 双腿各 15
+##   伤型权重：钝器 1 / 撕裂 2 / 烧伤 2（撕裂与烧伤更疼）
+##   每个单元的系数 = 部位权重 × 伤型权重，18 项相加后除 250
+##   ⇒ 所有单元都是 50 时正好 100；只疼一两处时读数是个位数，符合「局部伤不等于全身疼」
+##   上取整（先加 249 再整除）⇒ 只要还有伤，疼痛至少 1 点，读数不会永远停在 0
+##
+## 只读伤情本体：内出血与感染不进这里 —— 它们已经各自压上限、给伴随减益，再计一次是重复收费。
+## 结果写 @s ht.pain，调用方必须以玩家身份执行（second 里是 execute as @a）。
+
+scoreboard players set #sum ht.const 0
+
+## 头：部位权重 #w50
+scoreboard players operation #p ht.const = @s ht.hd.blunt
+scoreboard players operation #q ht.const = @s ht.hd.lac
+scoreboard players operation #q ht.const += @s ht.hd.lac
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #q ht.const = @s ht.hd.burn
+scoreboard players operation #q ht.const += @s ht.hd.burn
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #p ht.const *= #w50 ht.const
+scoreboard players operation #sum ht.const += #p ht.const
+
+## 躯干：部位权重 #w30
+scoreboard players operation #p ht.const = @s ht.ts.blunt
+scoreboard players operation #q ht.const = @s ht.ts.lac
+scoreboard players operation #q ht.const += @s ht.ts.lac
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #q ht.const = @s ht.ts.burn
+scoreboard players operation #q ht.const += @s ht.ts.burn
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #p ht.const *= #w30 ht.const
+scoreboard players operation #sum ht.const += #p ht.const
+
+## 左臂：部位权重 #w10
+scoreboard players operation #p ht.const = @s ht.al.blunt
+scoreboard players operation #q ht.const = @s ht.al.lac
+scoreboard players operation #q ht.const += @s ht.al.lac
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #q ht.const = @s ht.al.burn
+scoreboard players operation #q ht.const += @s ht.al.burn
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #p ht.const *= #w10 ht.const
+scoreboard players operation #sum ht.const += #p ht.const
+
+## 右臂：部位权重 #w10
+scoreboard players operation #p ht.const = @s ht.ar.blunt
+scoreboard players operation #q ht.const = @s ht.ar.lac
+scoreboard players operation #q ht.const += @s ht.ar.lac
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #q ht.const = @s ht.ar.burn
+scoreboard players operation #q ht.const += @s ht.ar.burn
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #p ht.const *= #w10 ht.const
+scoreboard players operation #sum ht.const += #p ht.const
+
+## 左腿：部位权重 #w15
+scoreboard players operation #p ht.const = @s ht.ll.blunt
+scoreboard players operation #q ht.const = @s ht.ll.lac
+scoreboard players operation #q ht.const += @s ht.ll.lac
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #q ht.const = @s ht.ll.burn
+scoreboard players operation #q ht.const += @s ht.ll.burn
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #p ht.const *= #w15 ht.const
+scoreboard players operation #sum ht.const += #p ht.const
+
+## 右腿：部位权重 #w15
+scoreboard players operation #p ht.const = @s ht.lr.blunt
+scoreboard players operation #q ht.const = @s ht.lr.lac
+scoreboard players operation #q ht.const += @s ht.lr.lac
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #q ht.const = @s ht.lr.burn
+scoreboard players operation #q ht.const += @s ht.lr.burn
+scoreboard players operation #p ht.const += #q ht.const
+scoreboard players operation #p ht.const *= #w15 ht.const
+scoreboard players operation #sum ht.const += #p ht.const
+
+## 汇总：上取整（+249）后除 250，再封顶
+scoreboard players operation #sum ht.const += #c249 ht.const
+scoreboard players operation @s ht.pain = #sum ht.const
+scoreboard players operation @s ht.pain /= #c250 ht.const
+execute if score @s ht.pain matches 101.. run scoreboard players set @s ht.pain 100

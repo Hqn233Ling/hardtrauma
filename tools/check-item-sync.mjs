@@ -31,7 +31,9 @@ for (const f of readdirSync(LT_DIR).filter((x) => x.endsWith('.json'))) {
   const j = JSON.parse(readFileSync(join(LT_DIR, f), 'utf8'));
   const entry = j?.pools?.[0]?.entries?.[0];
   if (!entry) continue;
-  const fn = (entry.functions ?? []).find((x) => x.function === 'minecraft:set_components');
+  // 26.2 用 functions[].function；26.3 改为 modifier[].type（同一批改动把 condition 也改成了 type）
+  const mods = entry.modifier ?? entry.functions ?? [];
+  const fn = mods.find((x) => (x.type ?? x.function) === 'minecraft:set_components');
   lootItems.push({
     file: f,
     baseItem: entry.name,

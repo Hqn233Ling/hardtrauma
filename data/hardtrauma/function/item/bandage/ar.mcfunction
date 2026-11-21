@@ -3,6 +3,8 @@
 ## 失血是派生量（lac ÷ 5），所以「清零」不是写分数，而是打 ht.stop 让该部位速率归零；
 ## 绷带不再一次削掉撕裂伤，改由 bandage/mend 每秒 −1 把伤口合上，收口期间速率自然变小。
 ## 不回血，对钝器与内出血无效。
+## 处理该部位前先取下这一处的夹钳（只解这一处，其余部位照旧夹着，见 hemostat/release）
+function hardtrauma:hemostat/release {part:"ar",name:"右臂"}
 scoreboard players remove @s ht.ar.burn 10
 execute if score @s ht.ar.burn matches ..0 run scoreboard players set @s ht.ar.burn 0
 tag @s add ht.stop.ar

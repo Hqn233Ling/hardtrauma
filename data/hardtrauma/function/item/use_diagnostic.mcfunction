@@ -7,6 +7,9 @@
 ## 先撤销，保证下一次可再次触发
 advancement revoke @s only hardtrauma:use_diagnostic
 
+## 总开关：未开启时什么都不做（不弹窗、不写数据）
+execute unless entity @s[tag=hqn.active] run return fail
+
 ## 冷却判定放在最前；冷却中静默返回，不播报
 execute if score @s ht.diag.cd matches 1.. run return fail
 scoreboard players set @s ht.diag.cd 2

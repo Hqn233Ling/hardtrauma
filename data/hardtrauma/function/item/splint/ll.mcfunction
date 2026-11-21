@@ -4,6 +4,8 @@
 ## 已经有夹板就报错返回（重复使用没有意义）；没有骨折也允许固定，只是暂时没有效果。
 
 execute if entity @s[tag=ht.splint.ll] run return run tellraw @s [{"text":"[夹板]","color":"red"},{"text":" 左腿已经固定过了","color":"gray"}]
+## 处理该部位前先取下这一处的夹钳（只解这一处，其余部位照旧夹着，见 hemostat/release）
+function hardtrauma:hemostat/release {part:"ll",name:"左腿"}
 
 tag @s add ht.splint.ll
 function hardtrauma:recalc/frac
