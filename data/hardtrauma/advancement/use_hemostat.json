@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "components": {
+            "minecraft:custom_data": {
+              "hardtrauma": "hemostat"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:item/use_hemostat"
+  }
+}

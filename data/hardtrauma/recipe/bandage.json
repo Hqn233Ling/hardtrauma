@@ -28,7 +28,10 @@
           "color": "dark_gray",
           "italic": false
         }
-      ]
+      ],
+      "custom_data": {
+        "hardtrauma": "bandage"
+      }
     }
   }
 }

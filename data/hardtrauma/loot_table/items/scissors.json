@@ -37,8 +37,16 @@
                     "text": "拆掉后该部位的失血与包扎减益一并恢复",
                     "color": "dark_gray",
                     "italic": false
+                  },
+                  {
+                    "text": "下蹲右键：切开引流（内出血 -100，撕裂伤 +60）",
+                    "color": "dark_gray",
+                    "italic": false
                   }
-                ]
+                ],
+                "minecraft:custom_data": {
+                  "hardtrauma": "scissors"
+                }
               }
             }
           ]

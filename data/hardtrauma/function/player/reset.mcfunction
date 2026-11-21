@@ -4,6 +4,7 @@
 ## 只做清零，不推导上限 —— 调用方负责随后调用 recalc/effect。
 
 scoreboard players set @s ht.bleed 0
+scoreboard players set @s ht.pain 0
 
 ## 上限复位：摘修饰器（含死亡后残留），基础值回到默认 20
 ## 没挂过的修饰器摘除只是命令失败，函数内静默，所以不需要「挂过没」的判断
@@ -98,6 +99,18 @@ scoreboard players set @s ht.bandage.pick 0
 
 ## 手术剪刀 dialog 的临时选择值（冷却不必清，它只是个短计时）
 scoreboard players set @s ht.scissors.pick 0
+scoreboard players set @s ht.scissors.cut 0
+scoreboard players set @s ht.hemostat.pick 0
+scoreboard players set @s ht.pos.x 0
+scoreboard players set @s ht.pos.y 0
+scoreboard players set @s ht.pos.z 0
+tag @s remove ht.hemo
+tag @s remove ht.hemo.hd
+tag @s remove ht.hemo.ts
+tag @s remove ht.hemo.al
+tag @s remove ht.hemo.ar
+tag @s remove ht.hemo.ll
+tag @s remove ht.hemo.lr
 
 ## 夹板 dialog 的临时选择值
 scoreboard players set @s ht.splint.pick 0

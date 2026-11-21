@@ -6,6 +6,10 @@
 
 execute unless entity @s[tag=ht.stop.hd] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 头部没有包扎","color":"gray"}]
 
+## 疼痛检定：疼痛越高越容易失手；失手时这一处什么都不拆，可以立刻重来
+function hardtrauma:pain/check
+execute if entity @s[tag=ht.pain.fail] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 手抖，头部的包扎没剪开（失败率 ","color":"gray"},{"score":{"name":"#pain.need","objective":"ht.const"},"color":"white"},{"text":"%）；可以再试","color":"gray"}]
+
 tag @s remove ht.stop.hd
 function hardtrauma:recalc/bandage
 function hardtrauma:bleed/derive

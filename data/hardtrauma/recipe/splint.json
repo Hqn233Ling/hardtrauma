@@ -34,7 +34,10 @@
           "color": "dark_gray",
           "italic": false
         }
-      ]
+      ],
+      "minecraft:custom_data": {
+        "hardtrauma": "splint"
+      }
     }
   }
 }

@@ -7,7 +7,7 @@
           "type": {
             "tags": [
               {
-                "id": "hardtrauma:hit/blunt_leg",
+                "id": "#hardtrauma:hit/blunt_leg",
                 "expected": true
               }
             ]

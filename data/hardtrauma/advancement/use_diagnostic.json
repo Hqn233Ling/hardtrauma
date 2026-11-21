@@ -4,7 +4,11 @@
       "trigger": "minecraft:using_item",
       "conditions": {
         "item": {
-          "items": "minecraft:book"
+          "components": {
+            "minecraft:custom_data": {
+              "hardtrauma": "diagnostic"
+            }
+          }
         }
       }
     }

@@ -76,8 +76,8 @@ scoreboard objectives add ht.init dummy
 scoreboard objectives add ht.deaths deathCount
 
 ## ── 假玩家容器 ──
-## 所有固定假玩家都住在这里：#p/#q/#sum 汇总临时值、#max 重算临时值、#roll 致伤部位掷点
-## 常量 #100 #c5 #c10 #c20 #c200 #c1000 #w20 #w30 #w10 #w15
+## 所有固定假玩家都住在这里：#p/#q/#sum 汇总临时值（疼痛重算也用 #p/#q/#sum）、#max 重算临时值、#roll 致伤部位掷点、#pain.need/#pain.roll 疼痛检定
+## 常量 #100 #c2 #c5 #c10 #c20 #c200 #c249 #c250 #c1000 #w20 #w30 #w10 #w15
 ## 临时存量不单独建 objective（计分板运算的右操作数必须是分数，常量也只能这样存）
 scoreboard objectives add ht.const dummy
 ## 诊断手册冷却剩余秒数，每秒由 second 递减
@@ -88,6 +88,13 @@ scoreboard objectives add ht.diag.cd dummy
 ## 没有分数时会一条分支都不匹配，所以下面顺手给在线玩家建出 0 分
 scoreboard objectives add ht.addict dummy
 scoreboard players add @a ht.addict 0
+
+## ── 疼痛值 ──
+## ht.pain：0-100，由 18 个伤情单元加权求和派生（pain/recalc，每秒覆写，不是累积量）
+## 越高越容易让需要动手的操作失手（pain/check），目前用于手术剪刀
+## 没有分数时会一条分支都不匹配，所以下面顺手给在线玩家建出 0 分
+scoreboard objectives add ht.pain dummy
+scoreboard players add @a ht.pain 0
 
 ## ── 绷带部位选择 ──
 ## ht.bandage.pick 是 trigger 型：dialog 按钮执行 /trigger（权限 0），普通玩家也能点
@@ -105,13 +112,24 @@ scoreboard objectives add ht.ar.frac dummy
 scoreboard objectives add ht.splint.pick trigger
 
 ## ── 手术剪刀：部位选择与右键冷却 ──
-## ht.scissors.pick 同样是 trigger 型，和绷带各用各的（同类物品不共用一个选择值）
+## ht.scissors.pick 拆包扎窗口、ht.scissors.cut 下蹲切割窗口：两套 trigger 各用各的
 ## ht.scissors.cd 只挡「一直按着右键」：using_item 在 using 期间每刻都触发，不挡会每刻重开窗口
 scoreboard objectives add ht.scissors.pick trigger
+scoreboard objectives add ht.scissors.cut trigger
 scoreboard objectives add ht.scissors.cd dummy
+
+## ── 止血钳：部位选择、右键冷却、夹持锚点 ──
+## ht.hemostat.pick 是 trigger 型（和绷带/剪刀各用各的），ht.hemostat.cd 挡「一直按着右键」
+## ht.pos.x/y/z 记夹持瞬间的位置（厘米 = 坐标 ×100），每刻与当前位置比对，一动就解除全部夹持
+scoreboard objectives add ht.hemostat.pick trigger
+scoreboard objectives add ht.hemostat.cd dummy
+scoreboard objectives add ht.pos.x dummy
+scoreboard objectives add ht.pos.y dummy
+scoreboard objectives add ht.pos.z dummy
 
 scoreboard players set #tick ht.timer 0
 scoreboard players set #regen ht.timer 0
+scoreboard players set #grow ht.timer 0
 
 ## 部位权重（合计 100）与换算常量
 scoreboard players set #100 ht.const 100
@@ -119,14 +137,22 @@ scoreboard players set #w20 ht.const 20
 scoreboard players set #w30 ht.const 30
 scoreboard players set #w10 ht.const 10
 scoreboard players set #w15 ht.const 15
+scoreboard players set #w50 ht.const 50
 ## 累积速率：钝器/10、烧伤/10、撕裂/20
 scoreboard players set #c10 ht.const 10
 scoreboard players set #c20 ht.const 20
+## 自增长换算：内出血 ×1.5 用 ×15 ÷ 10，感染 ×1.1 用 ×11 ÷ 10（见 progress/grow）
+scoreboard players set #c15 ht.const 15
+scoreboard players set #c11 ht.const 11
 ## 失血派生：该部位撕裂伤 ÷5 即失血速率（lac 100 → bleed 20）
 scoreboard players set #c5 ht.const 5
 ## 上限展示值换算：基数 200，除数 1000（即 max = (200 − 感染) × (100 − 内出血) / 1000）
 scoreboard players set #c200 ht.const 200
 scoreboard players set #c1000 ht.const 1000
+## 疼痛换算：18 单元加权和 ÷ 250（上取整先 +249），检定失败率 = 疼痛 ÷ 2
+scoreboard players set #c250 ht.const 250
+scoreboard players set #c249 ht.const 249
+scoreboard players set #c2 ht.const 2
 
 ## 清理可能残留的内部标记（例如上次异常中断）
 tag @a remove ht.internal

@@ -7,7 +7,7 @@
           "type": {
             "tags": [
               {
-                "id": "hardtrauma:hit/burn_upper",
+                "id": "#hardtrauma:hit/burn_upper",
                 "expected": true
               }
             ]

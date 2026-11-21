@@ -28,6 +28,9 @@
                 ],
                 "enchantments": {
                   "infinity": 1
+                },
+                "custom_data": {
+                  "hardtrauma": "diagnostic"
                 }
               }
             }

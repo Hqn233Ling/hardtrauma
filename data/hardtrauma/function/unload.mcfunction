@@ -55,8 +55,15 @@ scoreboard objectives remove ht.init
 scoreboard objectives remove ht.const
 scoreboard objectives remove ht.diag.cd
 scoreboard objectives remove ht.addict
+scoreboard objectives remove ht.pain
 scoreboard objectives remove ht.bandage.pick
 scoreboard objectives remove ht.scissors.pick
+scoreboard objectives remove ht.scissors.cut
+scoreboard objectives remove ht.hemostat.pick
+scoreboard objectives remove ht.hemostat.cd
+scoreboard objectives remove ht.pos.x
+scoreboard objectives remove ht.pos.y
+scoreboard objectives remove ht.pos.z
 scoreboard objectives remove ht.scissors.cd
 scoreboard objectives remove ht.ll.frac
 scoreboard objectives remove ht.lr.frac
@@ -121,6 +128,16 @@ execute as @a run attribute @s minecraft:max_health base reset
 ## ---- 实体标签（玩家与生物）----
 tag @e remove ht.internal
 tag @e remove ht.diag
+tag @e remove ht.pain.fail
+
+## ---- 止血钳夹持标签（部位标签 + 汇总标签）----
+tag @e remove ht.hemo
+tag @e remove ht.hemo.hd
+tag @e remove ht.hemo.ts
+tag @e remove ht.hemo.al
+tag @e remove ht.hemo.ar
+tag @e remove ht.hemo.ll
+tag @e remove ht.hemo.lr
 
 ## ---- 骨折标签（独立系统，按部位登记）----
 tag @e remove ht.frac.hd

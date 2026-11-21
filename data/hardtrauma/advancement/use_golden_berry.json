@@ -4,11 +4,9 @@
       "trigger": "minecraft:consume_item",
       "conditions": {
         "item": {
-          "items": "minecraft:glow_berries",
           "components": {
-            "minecraft:item_name": {
-              "text": "金浆果",
-              "color": "gold"
+            "minecraft:custom_data": {
+              "hardtrauma": "golden_berry"
             }
           }
         }
