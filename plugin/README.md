@@ -49,7 +49,7 @@ https://github.com/<owner>/<repo>          ← 只接受仓库根链接
   → 内容哈希 + 「需重启」判定 → 写 state（pending）
 ```
 
-**抓取阶段完全不碰 `world/datapacks`**，管理员可以先去 `plugins/PackShelf/cache/<id>/` 里看文件。
+**抓取阶段完全不碰 `world/datapacks`**，管理员可以先去 `plugins/PackShelf/data/cache/<id>/` 里看文件。
 
 ## 启用与「必须重启」
 
@@ -70,11 +70,18 @@ https://github.com/<owner>/<repo>          ← 只接受仓库根链接
 
 ```
 plugins/PackShelf/
-  config.yml
-  cache/<id>/                白名单重打包后的包（未进世界）
-  state/<id>.json            id/kind/source/ref/sha256/status/needsRestart/…
-  backup/<id>-<ts>/          被替换或移除的旧目录（不留在 datapacks 下，避免被当第二个包加载）
+  config.yml                  ← 配置文件在数据目录根上（Bukkit 约定）
+  data/                       ← 运行期产物统一收在这里，不与其它插件的同名目录混淆
+    cache/<id>/               白名单重打包后的包（未进世界）
+    state/<id>.json           id/kind/source/ref/sha256/status/needsRestart/…
+    backup/<id>-<ts>/         被替换或移除的旧目录（不留在 datapacks 下，避免被当第二个包加载）
+    update/                   已下载的插件 jar（插件自更新）
+    work/                     预留的临时解压目录
 ```
+
+> **从旧布局升级**（`cache/ state/ backup/` 曾经直接摊在 `plugins/PackShelf/` 下）：
+> 插件**不会自动迁移**，手工把这几目录挪进 `plugins/PackShelf/data/` 即可 —— 它只认 `data/` 下的位置。
+> 不迁的后果是「旧 cache/state 被忽略」，表现为 `pack list` 变空、内置包被重新释放一次。
 
 状态机：`pending → staged → enabled`，以及 `disabled`（被 disable，可恢复）。`remove` 会删掉 state 文件，所以它不再是状态机里的一员。
 

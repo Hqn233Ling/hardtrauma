@@ -176,7 +176,7 @@ public final class PackShelfPlugin extends JavaPlugin {
             return;
         }
         release.findPluginAsset().ifPresent(asset -> {
-            Path dest = getDataFolder().toPath().resolve("update").resolve(asset.name());
+            Path dest = installer.updateDir().resolve(asset.name());
             getLogger().info("下载 " + asset.name() + " → " + dest);
             updater.download(asset, dest).thenAccept(path -> runOnMainThread(() -> {
                 if (path == null) {
@@ -191,7 +191,7 @@ public final class PackShelfPlugin extends JavaPlugin {
     }
 
     private void scanStagedPluginJar() {
-        Path dir = getDataFolder().toPath().resolve("update");
+        Path dir = installer.updateDir();
         if (!Files.isDirectory(dir)) {
             return;
         }

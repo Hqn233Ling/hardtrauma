@@ -68,24 +68,43 @@ public final class PackInstaller {
         return plugin.getDataFolder().toPath().toAbsolutePath().normalize();
     }
 
+    /**
+     * 所有运行期产物（cache / state / backup / work / update）的唯一容器。
+     *
+     * <p>放在 {@code plugins/PackShelf/data/} 下，而不是直接摊在插件数据目录里：
+     * 后者会和服务端/其它插件产生的同名目录（cache、state、backup…）混在一起，看着分不清归属。
+     * {@code config.yml} 仍由 Bukkit 放在数据目录根上。
+     */
+    public Path storageDir() {
+        return dataDir().resolve("data");
+    }
+
     public Path cacheDir(String id) {
-        return dataDir().resolve("cache").resolve(id);
+        return storageDir().resolve("cache").resolve(id);
     }
 
     public Path backupDir(String id) {
-        return dataDir().resolve("backup").resolve(id + "-" + Instant.now().toEpochMilli());
+        return storageDir().resolve("backup").resolve(id + "-" + Instant.now().toEpochMilli());
+    }
+
+    public Path backupRoot() {
+        return storageDir().resolve("backup");
     }
 
     public Path stateFile(String id) {
-        return dataDir().resolve("state").resolve(id + ".json");
+        return storageDir().resolve("state").resolve(id + ".json");
     }
 
     public Path stateDir() {
-        return dataDir().resolve("state");
+        return storageDir().resolve("state");
     }
 
     public Path workspacesDir() {
-        return dataDir().resolve("work");
+        return storageDir().resolve("work");
+    }
+
+    public Path updateDir() {
+        return storageDir().resolve("update");
     }
 
     /** 存档根目录：向上找含 level.dat 的那一层（26.x 的世界目录会指向 dimensions 子目录）。 */
@@ -343,7 +362,7 @@ public final class PackInstaller {
         }
 
         // 该 id 的所有历史备份（<id>-<epoch>）
-        Path backupRoot = dataDir().resolve("backup");
+        Path backupRoot = backupRoot();
         if (Files.isDirectory(backupRoot)) {
             int backups = 0;
             try (Stream<Path> list = Files.list(backupRoot)) {

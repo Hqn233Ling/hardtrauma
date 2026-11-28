@@ -76,7 +76,8 @@ node "$root\tools\check-balance.mjs"          # 期望：自测通过 + 92 项�
 8. **插件 + CI（本轮）**：`plugin/`（Paper 26.3 / Java 25 / Gradle 9），把仓库根目录 `pack.mcmeta` + `data/**` 打进 jar 的 `datapack/` 前缀，启动释放到 `<存档>/datapacks/hardtrauma`；`GitHubUpdater` 查 Releases、比较 tag、下载、按 `update.mode` 通知/下载/停服替换；命令 `/hardtrauma status|reload|update`。CI `.github/workflows/build.yml`：push 出 artifact，`v*` tag 自动发 Release（插件 jar + 数据包 zip）。
 9. **PackShelf（本轮，未提交）**：插件改名（id `packshelf`、包 `com.hqn.packshelf`、数据目录 `plugins/PackShelf`、jar `packshelf-<ver>.jar`）；新增通用抓取：`pack fetch <仓库根链接> [--path][--ref][--as]` → 解析 sha → codeload zip → 定位 pack.mcmeta → 校验格式范围 → 白名单重打包到 cache（状态 pending，**不碰世界**）→ `pack enable` 才落盘，命中 `dialog/enchantment/worldgen/dimension/dimension_type` 时只置 staged 并要求完整重启。所有改动世界的命令仅接受 `ConsoleCommandSender`/`RemoteConsoleCommandSender`；URL 只认 `https://github.com/<owner>/<repo>`。冒烟 17 条断言全过（含抓取、白名单、需重启判定、enable/remove、非法链接）。
 10. **disable / remove 语义分开（本轮）**：原先 `pack remove` 只「移出世界 + 状态置 disabled」，state 与 cache 都留着，而 `pack list` 读 state 目录 → remove 之后仍能看到它（用户报的「仍被 list 检测到」）。改法：`pack disable` = 停用（保留，可恢复）；`pack remove` = 彻底删（世界目录 + cache + state + 该 id 的 backup 全清，list 不再出现）；内置包两者都拒绝（提示改 `bundled.enabled`）。`pack list` 增 `世界` 列，`status` 报告 `world/datapacks` 里未登记的目录。顺带修：内置包内容哈希一致时**不替换目录**（启动时替换已加载的数据包目录会让 `DatapackManager` 认为它未启用）。
-11. **本机测试环境**'@.TrimEnd('`n'))
+11. **运行期目录收进 `data/`（本轮）**：`cache/ state/ backup/ update/ work/` 全部移到 `plugins/PackShelf/data/` 下，数据目录根上只保留 `config.yml`。**按要求不做自动迁移**：升级时手动把旧目录挪进 `data/`（README 已注明）。测试服已手工迁移，冒烟 22 条断言全过。
+12. **本机测试环境**'@.TrimEnd('`n'))
 $t2 = $t2.Replace('- **盲替换会命中重复片段**', @'
 - **PowerShell 5.1 读 .ps1 按 ANSI**：本会话写的测试脚本两次因「UTF-8 无 BOM」被当 GBK 解码，中文变乱码后整脚本语法错。写 `.ps1` 一律 `[System.IO.File]::WriteAllText($p, $t, (New-Object System.Text.UTF8Encoding($true)))`（带 BOM）。同理 `eula.txt` 必须 ASCII 无 BOM，否则服务端读不到 `eula=true`。
 - **盲替换会命中重复片段**'@.TrimEnd('`n'))
