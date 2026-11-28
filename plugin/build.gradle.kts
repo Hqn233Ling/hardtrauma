@@ -1,4 +1,4 @@
-// HardTrauma 插件（Paper 26.3）
+// PackShelf 插件（Paper 26.3）
 //
 // 设计要点：
 //   1. 数据包内置在 jar 里（datapack/ 前缀），启动时释放到 <world>/datapacks/hardtrauma；
@@ -57,10 +57,10 @@ tasks.processResources {
 }
 
 tasks.jar {
-    archiveFileName = "hardtrauma-plugin-${project.version}.jar"
+    archiveFileName = "packshelf-${project.version}.jar"
     manifest {
         attributes(
-            "Implementation-Title" to "HardTrauma",
+            "Implementation-Title" to "PackShelf",
             "Implementation-Version" to project.version,
         )
     }

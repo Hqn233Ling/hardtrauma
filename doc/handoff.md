@@ -16,7 +16,7 @@ Minecraft Java **26.3** 写实伤情系统数据包（失血 / 内出血 / 感�
 | git | HEAD `218e99e`（已推送）；**当前 290 项未提交：分层重构 + 数值配置化，等用户确认后再提交** |
 | 远程 | `https://github.com/Hqn233Ling/hardtrauma`（**private**）；版本线见下 |
 | 逻辑分层 | `function/` 已拆为 `core/ event/ state/ action/ view/` 五层，契约见 `doc/architecture.md`，护栏 `tools/check-layers.mjs` |
-| 插件 | `plugin/`（Paper 26.3，Java 25 + Gradle 9）：内置数据包 + GitHub 自动更新，说明见 `plugin/README.md` |
+| 插件 | `plugin/` = **PackShelf**（Paper 26.3 / Java 25 / Gradle 9，作者 Hqn）：内置 hardtrauma + 从 GitHub 抓取第三方数据包（两步：fetch → enable，仅控制台），说明见 `plugin/README.md` |
 | 测试服 | `D:\Minecraft\.servers\hardtrauma-26.3`（Paper 26.3-263 / JDK 25 / RCON 25577），冒烟脚本 `D:\Minecraft\.servers\run-smoke.ps1`（两阶段，10 条断言） |
 
 | 分支 / 标签 | 游戏版本 | 格式 | 状态 |
@@ -74,7 +74,11 @@ node "$root\tools\check-balance.mjs"          # 期望：自测通过 + 92 项�
 6. 可选：连锁上限 `#chain.max`（默认 4）若想更长尾巴，改 `core/config` 一处即可（不必再动 36 个分发函数）。
 7. 可选：`use_cooldown` 附带 1 刻冷却；若想完全无副作用，可试 `seconds: 0.0`（未验证）。
 8. **插件 + CI（本轮）**：`plugin/`（Paper 26.3 / Java 25 / Gradle 9），把仓库根目录 `pack.mcmeta` + `data/**` 打进 jar 的 `datapack/` 前缀，启动释放到 `<存档>/datapacks/hardtrauma`；`GitHubUpdater` 查 Releases、比较 tag、下载、按 `update.mode` 通知/下载/停服替换；命令 `/hardtrauma status|reload|update`。CI `.github/workflows/build.yml`：push 出 artifact，`v*` tag 自动发 Release（插件 jar + 数据包 zip）。
-9. **本机测试环境**：JDK 25 与 Gradle 9.8.2 已装到 `D:\Minecraft\.tools`；Paper 26.3-263 在 `D:\Minecraft\.servers\hardtrauma-26.3`；冒烟脚本两阶段 + RCON，10 条断言全过。
+9. **PackShelf（本轮，未提交）**：插件改名（id `packshelf`、包 `com.hqn.packshelf`、数据目录 `plugins/PackShelf`、jar `packshelf-<ver>.jar`）；新增通用抓取：`pack fetch <仓库根链接> [--path][--ref][--as]` → 解析 sha → codeload zip → 定位 pack.mcmeta → 校验格式范围 → 白名单重打包到 cache（状态 pending，**不碰世界**）→ `pack enable` 才落盘，命中 `dialog/enchantment/worldgen/dimension/dimension_type` 时只置 staged 并要求完整重启。所有改动世界的命令仅接受 `ConsoleCommandSender`/`RemoteConsoleCommandSender`；URL 只认 `https://github.com/<owner>/<repo>`。冒烟 17 条断言全过（含抓取、白名单、需重启判定、enable/remove、非法链接）。
+10. **本机测试环境**'@.TrimEnd('`n'))
+$t2 = $t2.Replace('- **疼痛权重 ≠ 加权权重**', @'
+- **盲替换会命中重复片段**：本轮把 `sanitizeId` 的实现换成 `return sanitizeId(raw)`（因为两处代码文本完全相同），编译通过、运行即 StackOverflowError。改写 Java 时先确认锚点在文件里唯一；改完对源码跑一次「方法体内 `return <同名>(`」的自递归扫描。
+- **疼痛权重 ≠ 加权权重**：JDK 25 与 Gradle 9.8.2 已装到 `D:\Minecraft\.tools`；Paper 26.3-263 在 `D:\Minecraft\.servers\hardtrauma-26.3`；冒烟脚本两阶段 + RCON，10 条断言全过。
 
 ## 坑
 

@@ -1,84 +1,99 @@
-# HardTrauma 插件（Paper 26.3）
+# PackShelf
 
-把仓库根目录的**数据包内置进 jar**，并提供 GitHub Releases 自动更新。
+Paper 26.3 服务端插件（作者 Hqn）。做两件事：
 
-```
-plugin/
-├── build.gradle.kts       构建：内置数据包 + datapackZip
-├── gradle.properties      版本 / paper-api 坐标
-└── src/main/
-    ├── java/com/hqn233ling/hardtrauma/
-    │   ├── HardTraumaPlugin.java     入口：释放、启用、调度更新检查
-    │   ├── DatapackService.java      释放到 <存档>/datapacks/hardtrauma、启用、reload
-    │   ├── GitHubUpdater.java        Releases API、版本比较、下载、替换 jar
-    │   ├── HardTraumaCommand.java    /hardtrauma status|reload|update
-    │   └── PluginConfig.java         配置快照
-    └── resources/
-        ├── plugin.yml
-        └── config.yml
-```
+1. **内置数据包**：把 `hardtrauma` 数据包打进 jar，启动时释放到 `<存档>/datapacks/`；
+2. **第三方数据包**：给一个 GitHub 仓库根链接，抓取、校验、重打包，再由**人工第二步**启用。
+
+> 名字里没有 `hardtrauma`：那是**数据包**的名字，插件叫 PackShelf。
 
 ## 构建
 
 ```powershell
-# 需要 JDK 25；Gradle 9.x
+# 需要 JDK 25 + Gradle 9.x
 gradle -p plugin build
 # 产物：
-#   plugin/build/libs/hardtrauma-plugin-<ver>.jar    插件（内含数据包）
+#   plugin/build/libs/packshelf-<ver>.jar          插件（内含 hardtrauma 数据包）
 #   plugin/build/dist/hardtrauma-datapack-<ver>.zip  纯数据包（release 附件）
 ```
 
-`embedDatapack` 任务把仓库根目录的 `pack.mcmeta` 与 `data/**` 复制到 `build/generated/datapack/datapack/` 再打进 jar，
-所以**数据包只有一份源码**，改完数据包重新构建即可，不会出现「jar 里是旧包」。
+`embedDatapack` 任务把仓库根目录的 `pack.mcmeta` 与 `data/**` 复制进 `build/generated/datapack/datapack/`，
+再打进 jar 的 `datapack/` 前缀下——**数据包只有一份源码**，不会出现「jar 里是旧包」。
 
-## 安装与行为
+## 命令（`/packshelf`，别名 `/ps`）
 
-1. 把 `hardtrauma-plugin-<ver>.jar` 放进 `plugins/`。
-2. 启动服务端 → 插件把内置数据包释放到 `<存档>/datapacks/hardtrauma`（319 个文件），
-   并在 jar 里写一份释放记录 `.hardtrauma-install`（版本 / 文件数 / 时间）。
-3. **首次安装需要再重启一次**：服务端在插件 `onEnable` 之前就扫描完 datapacks 目录，
-   此时目录是空的，任何 `datapack enable` 都会返回 `Unknown data pack`。
-   第二次启动时服务端会自己发现并启用它（日志：`Found new data pack file/hardtrauma`）。
-4. 之后每次升级插件都会按版本号判断是否重新释放；`/hardtrauma reload` 可强制重释放并触发 `minecraft:reload`。
+| 命令 | 执行者 | 作用 |
+| --- | --- | --- |
+| `status` | 控制台 / RCON / 玩家 | 存档根、内置包状态、登记数量、待重启提示 |
+| `pack list` | 同上 | 列出所有登记的数据包（状态 / 是否需重启 / ref） |
+| `bundled reload` | 仅控制台 / RCON | 强制重释放内置数据包，并按需 reload |
+| `pack fetch <url> [--path 子目录] [--ref sha] [--as id]` | 仅控制台 / RCON | 抓取到 cache，状态 `pending`，**不碰世界** |
+| `pack enable <id>` | 仅控制台 / RCON | 写入 `<存档>/datapacks/<id>`，按需启用 |
+| `pack remove <id>` | 仅控制台 / RCON | 移出 datapacks（挪到插件目录 `backup/`） |
+| `update [check\|apply]` | 仅控制台 / RCON | 插件自身更新 |
 
-路径解析有个坑：26.x 的 `World#getWorldFolder()` 对主世界返回
-`<存档>/dimensions/minecraft/overworld`，而 `datapacks/` 必须在**存档根**。
-插件用「向上找到含 `level.dat` 的那一层」来定位，跨版本都成立。
+「仅控制台 / RCON」是按 **sender 类型**判定的，不依赖权限节点：数据包等价于权限等级 2 的命令执行权，
+不该存在「玩家点一下」的入口。
 
-## 更新
+## 抓取流程（`pack fetch`）
 
-- 启动后 `update.first-check-seconds` 秒做第一次检查，之后每 `update.interval-minutes` 分钟一次（0 = 只查一次）。
-- 数据来自 `https://api.github.com/repos/{owner}/{repo}/releases/latest`，比较 `tag_name` 与插件版本（只比数字段）。
-- `update.mode`：
-  - `notify` —— 只提示；
-  - `download`（默认）—— 下载到 `plugins/HardTrauma/update/`；
-  - `swap` —— 下载并在**停服时**尝试替换插件 jar（Windows 下运行中的 jar 被占用，通常替换失败，会打日志提示新文件位置）。
-- 手动：`/hardtrauma update`（检查）/ `/hardtrauma update apply`（应用已下载的文件）。
-- 公开仓库不需要 token；配 `update.token` 只是提升 API 额度。
-
-## 发布流程（CI 已就绪）
-
-`.github/workflows/build.yml`：
-
-- push / PR → 构建插件与数据包 zip，作为 artifact 上传；
-- 打 tag `v*` → 自动创建 GitHub Release，附带
-  `hardtrauma-plugin-<ver>.jar` 与 `hardtrauma-datapack-<ver>.zip`。
-
-```bash
-git tag v0.1.0 && git push origin v0.1.0
+```
+https://github.com/<owner>/<repo>          ← 只接受仓库根链接
+  → 解析默认分支 → 解析 commit sha（--ref 可覆盖，最终冻结成 sha）
+  → 下载 codeload.github.com/<owner>/<repo>/zip/<sha>
+  → 解压（zipslip / 体积上限 / 条目上限 三重校验）
+  → 递归找 pack.mcmeta（深度 ≤3；多个候选要求 --path）
+  → 校验格式范围（min_format/max_format 或 pack_format 与 remote.target-pack-format 比对）
+  → 白名单重打包：只保留 pack.mcmeta 与 data/**（丢弃 plugin/ doc/ tools/ .github/ 等）
+  → 内容哈希 + 「需重启」判定 → 写 state（pending）
 ```
 
-发布后，装有上一版的服务器会在下一次检查时看到新版本并按 `update.mode` 处理。
+**抓取阶段完全不碰 `world/datapacks`**，管理员可以先去 `plugins/PackShelf/cache/<id>/` 里看文件。
+
+## 启用与「必须重启」
+
+`/reload` 在原版会重新扫描 `datapacks/` 并启用新包，但 **`dialog`、`enchantment` 等注册表不随 reload 生效**。
+所以 `pack enable` 会先判定：
+
+| 判定 | 依据 | 行为 |
+| --- | --- | --- |
+| 需重启 | 包内出现 `data/*/dialog|enchantment|worldgen|dimension|dimension_type`（可在配置里扩展） | 落盘 + 状态置 `staged`，**不调 `/reload`**，明确要求重启 |
+| 可热载 | 以上目录都不存在 | 落盘 → `datapack enable` → `minecraft:reload`，状态置 `enabled` |
+
+`hardtrauma` 自带 5 个 dialog，所以它永远走「需重启」这条路。
+
+另外一条与实现相关的事实：服务端在插件 `onEnable` **之前**就扫描完 `datapacks/`，
+因此首次释放的内置包当次启动不会被识别（日志 `Unknown data pack`），重启一次即可。
+
+## 状态文件
+
+```
+plugins/PackShelf/
+  config.yml
+  cache/<id>/                白名单重打包后的包（未进世界）
+  state/<id>.json            id/kind/source/ref/sha256/status/needsRestart/…
+  backup/<id>-<ts>/          被替换或移除的旧目录（不留在 datapacks 下，避免被当第二个包加载）
+```
+
+状态机：`pending → staged → enabled`，以及 `disabled`（被 remove）。
+
+## 配置要点（`config.yml`）
+
+- `bundled.id`：内置包的目录名/命名空间（`hardtrauma`）；抓取的包 id 与之相同会被拒绝，需要 `--as`。
+- `remote.target-pack-format`：服务端数据包格式（26.3 = `121`），下载的包范围不含它就拒绝。
+- `remote.max-megabytes` / `max-entries`：体积与条目上限。
+- `remote.restart-registries`：判定「需重启」的注册表目录名。
+- `remote.token`：私有仓库或高配额时需要；公开仓库留空即可。
 
 ## 测试
 
-`D:\Minecraft\.servers\run-smoke.ps1`（仓库外，仅本机用）两阶段冒烟：
+两阶段冒烟在仓库外：`D:\Minecraft\.servers\run-smoke.ps1`（本机 Paper 26.3-263 + RCON）。
+当前 17 条断言覆盖：内置包释放与状态、抓取（pending / 需重启 / 未触碰世界 / 白名单）、
+`--as` id 隔离、enable 的重启要求、remove 移出、非法链接拒绝、日志无 SEVERE / Failed to load / Caused by。
 
-1. 起服 → 插件释放数据包 → 断言路径落在 `<存档>/datapacks`、日志含首次安装提示 → 停服；
-2. 再起服 → `/datapack list` 必须出现 `file/hardtrauma`、`/hardtrauma status` 报已启用、
-   `/hardtrauma reload` 成功 → 停服；
-3. 断言日志里没有 `Failed to load` / `SEVERE` / `Caused by`。
+## 已知限制
 
-这套冒烟在本次开发中抓到了两个离线检查抓不到的问题：`use_herb` 里
-`scoreboard players operation` 丢了 `@s`（整个函数加载失败），以及数据包被释放到了
-`dimensions/…` 的错误位置。
+- 只接受 `https://github.com/<owner>/<repo>`；子目录用 `--path`，其它链接（`/tree/…`、raw、gist）一律拒绝。
+- 私有仓库需要 `remote.token`；token 只存本机配置，不进仓库。
+- 移除数据包不会清理它留下的记分项/标签（数据包之间没有隔离），所以 remove 之后建议重启。
+- 不做「自动安装」：抓取与启用是两条命令，中间留给人工确认。

@@ -1,20 +1,24 @@
-name: HardTrauma
+name: PackShelf
 version: '${version}'
-main: com.hqn233ling.hardtrauma.HardTraumaPlugin
+main: com.hqn.packshelf.PackShelfPlugin
 api-version: '26.3'
-authors: [Hqn233Ling]
-description: 写实伤情系统数据包（内置）+ 自动检查/获取 GitHub 更新
+authors: [Hqn]
+description: 数据包管理：内置数据包 + 从 GitHub 抓取第三方数据包（下载与启用分离，仅控制台）
 website: https://github.com/Hqn233Ling/hardtrauma
 commands:
-  hardtrauma:
-    description: HardTrauma 状态、重装数据包与更新检查
+  packshelf:
+    description: 数据包状态、内置包重装、GitHub 抓取与启用
     usage: |
-      /hardtrauma status
-      /hardtrauma reload
-      /hardtrauma update [check|apply]
-    aliases: [ht]
-    permission: hardtrauma.admin
+      /packshelf status
+      /packshelf bundled reload
+      /packshelf pack list
+      /packshelf pack fetch <github-url> [--path <子目录>] [--ref <sha>]
+      /packshelf pack enable <id>
+      /packshelf pack remove <id>
+      /packshelf update [check|apply]
+    aliases: [ps]
+    permission: packshelf.admin
 permissions:
-  hardtrauma.admin:
-    description: 允许管理内置数据包与更新
+  packshelf.admin:
+    description: 允许执行 PackShelf 命令（仅控制台/RCON 实际可用）
     default: op

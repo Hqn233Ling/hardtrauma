@@ -1,32 +1,45 @@
-# HardTrauma 插件配置
+# PackShelf 配置
 #
-# 插件的职责：把 jar 里内置的数据包释放到世界的 datapacks 目录，并定期检查 GitHub Releases。
+# 职责：把数据包放进 <存档>/datapacks 并（在安全前提下）启用。
+# 所有会改动世界的命令都只接受控制台 / RCON 下发，玩家执行一律拒绝。
 
-# ── 数据包 ──
-datapack:
-  # auto = 服务器主世界（Bukkit.getWorlds().get(0)）的 datapacks 目录；也可填某个世界名
+# ── 内置数据包（随 jar 发布）──
+bundled:
+  # 内置包的 id = 释放到 datapacks 下的目录名，也是它的命名空间
+  id: hardtrauma
+  enabled: true
+  # auto = 主世界所在存档
   world: auto
-  # 每次启动都重新释放（false = 只在插件版本变化时释放，启动更快）
+  # 每次启动都重新释放（false = 只在插件版本变化时释放）
   reinstall-on-start: false
-  # 释放前清空目标目录。会删掉你手工改过的文件；想保留改动就设成 false
+  # 释放前清空目标目录
   clean: true
-  # 释放后自动启用并触发一次 minecraft:reload（首次安装建议直接重启，更保险）
-  auto-enable: true
 
-# ── GitHub 更新 ──
+# ── 从 GitHub 抓取的第三方数据包 ──
+remote:
+  # 服务端数据包格式（26.3 = 121）。下载的包若声明范围不含它，直接拒绝
+  target-pack-format: 121
+  # 单个包解压后的体积与条目上限，防超大仓库
+  max-megabytes: 50
+  max-entries: 5000
+  # 这些注册表目录在 /reload 后不生效，必须完整重启服务端；
+  # 命中任意一个就把安装标记为「需重启」，不调用 /reload
+  restart-registries:
+    - dialog
+    - enchantment
+    - worldgen
+    - dimension
+    - dimension_type
+  # 可选：GitHub token。只用于提升 API 配额与访问私有仓库；公开仓库留空
+  token: ""
+
+# ── 插件自身更新（GitHub Releases）──
 update:
   enabled: true
   owner: Hqn233Ling
   repo: hardtrauma
-  # 启动后多少秒做第一次检查
   first-check-seconds: 30
-  # 检查间隔（分钟）；0 = 只在启动时检查一次
   interval-minutes: 360
-  # notify  = 只提示版本与下载页
-  # download= 下载到插件目录并提示（默认）
-  # swap    = 下载并在停服时尝试替换插件 jar（Windows 下运行中的 jar 通常替换失败，会打日志说明）
+  # notify | download | swap
   mode: download
-  # 是否允许用 release 附件里的数据包 zip 覆盖内置数据包（默认关闭，避免与插件版本错配）
-  datapack-from-release: false
-  # 可选：GitHub token。公开仓库留空即可；只是提升 API 额度，不会写进日志
   token: ""
