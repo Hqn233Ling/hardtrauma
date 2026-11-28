@@ -29,7 +29,8 @@ gradle -p plugin build
 | `bundled reload` | 仅控制台 / RCON | 强制重释放内置数据包，并按需 reload |
 | `pack fetch <url> [--path 子目录] [--ref sha] [--as id]` | 仅控制台 / RCON | 抓取到 cache，状态 `pending`，**不碰世界** |
 | `pack enable <id>` | 仅控制台 / RCON | 写入 `<存档>/datapacks/<id>`，按需启用 |
-| `pack remove <id>` | 仅控制台 / RCON | 移出 datapacks（挪到插件目录 `backup/`） |
+| `pack disable <id>` | 仅控制台 / RCON | **停用**：移出 datapacks（进 `backup/`），保留 cache 与 state，`list` 里显示 `disabled`，可再 enable |
+| `pack remove <id>` | 仅控制台 / RCON | **删除**：世界目录 + cache + state + 历史备份一起清掉，之后 `pack list` 不再出现 |
 | `update [check\|apply]` | 仅控制台 / RCON | 插件自身更新 |
 
 「仅控制台 / RCON」是按 **sender 类型**判定的，不依赖权限节点：数据包等价于权限等级 2 的命令执行权，
@@ -75,7 +76,10 @@ plugins/PackShelf/
   backup/<id>-<ts>/          被替换或移除的旧目录（不留在 datapacks 下，避免被当第二个包加载）
 ```
 
-状态机：`pending → staged → enabled`，以及 `disabled`（被 remove）。
+状态机：`pending → staged → enabled`，以及 `disabled`（被 disable，可恢复）。`remove` 会删掉 state 文件，所以它不再是状态机里的一员。
+
+`pack list` 的 `世界` 列表示「该 id 的目录此刻是否真的在 `<存档>/datapacks` 下」——
+`disabled`/`pending` 的包这一列是 `否`；`status` 还会单独报告 `world/datapacks` 里未登记的目录（手工拷进去的包）。
 
 ## 配置要点（`config.yml`）
 
@@ -95,5 +99,7 @@ plugins/PackShelf/
 
 - 只接受 `https://github.com/<owner>/<repo>`；子目录用 `--path`，其它链接（`/tree/…`、raw、gist）一律拒绝。
 - 私有仓库需要 `remote.token`；token 只存本机配置，不进仓库。
-- 移除数据包不会清理它留下的记分项/标签（数据包之间没有隔离），所以 remove 之后建议重启。
+- **停用/删除都不会清理数据包留下的记分项与标签**（数据包之间没有隔离），所以 disable / remove 之后建议重启。
+- 内置包不能 `disable` / `remove`：它随 jar 发布，下次启动会被重新释放；要停用请改 `bundled.enabled: false`。
+- 内置包内容未变时**不替换目录**：启动阶段换掉一个已加载的数据包目录会让服务端认为它未启用（`status` 会显示「未启用」），所以实现里用内容哈希比对，一致就只更新状态文件。
 - 不做「自动安装」：抓取与启用是两条命令，中间留给人工确认。

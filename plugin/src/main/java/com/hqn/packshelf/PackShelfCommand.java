@@ -83,6 +83,11 @@ public final class PackShelfCommand implements CommandExecutor, TabCompleter {
         if (staged > 0) {
             warn(sender, "有 staged 的包还没通过重启生效——重启前它们的行为不可信");
         }
+        List<String> orphans = installer.unregisteredWorldDirs();
+        if (!orphans.isEmpty()) {
+            warn(sender, "world/datapacks 里有 " + orphans.size() + " 个未登记（或非 enabled）的目录："
+                    + String.join(", ", orphans));
+        }
         plugin.updater().lastKnown().ifPresent(r ->
                 info(sender, "上游 release：" + r.tag() + "  " + r.htmlUrl()));
     }
@@ -124,15 +129,21 @@ public final class PackShelfCommand implements CommandExecutor, TabCompleter {
                     info(sender, "还没有登记任何数据包");
                     return;
                 }
-                info(sender, "id               状态     热载     引用");
+                info(sender, "id               状态     热载     世界  引用");
                 for (PackState s : states) {
-                    info(sender, s.describe());
+                    String inWorld = plugin.installer().isInWorld(s.id()) ? "是" : "否";
+                    info(sender, String.format("%-16s %-8s %-8s %-4s %s",
+                            s.id(), s.status(), s.needsRestart() ? "需重启" : "可热载", inWorld,
+                            (s.ref() == null || s.ref().isBlank() ? "-" : s.ref().substring(0, Math.min(12, s.ref().length())))
+                                    + (s.restartReasons() == null || s.restartReasons().isEmpty() ? ""
+                                    : "  (" + String.join(",", s.restartReasons()) + ")")));
                 }
             }
             case "fetch" -> fetch(sender, args);
             case "enable" -> enable(sender, args);
+            case "disable" -> disable(sender, args);
             case "remove" -> remove(sender, args);
-            default -> info(sender, "用法：/packshelf pack <list|fetch|enable|remove>");
+            default -> info(sender, "用法：/packshelf pack <list|fetch|enable|disable|remove>");
         }
     }
 
@@ -223,19 +234,63 @@ public final class PackShelfCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    /** 停用：移出 datapacks，保留 cache/state，可再次 enable。 */
+    private void disable(CommandSender sender, String[] args) {
+        if (args.length < 3) {
+            info(sender, "用法：/packshelf pack disable <id>");
+            return;
+        }
+        String id = args[2].toLowerCase(Locale.ROOT);
+        if (rejectBundled(sender, id, "disable")) {
+            return;
+        }
+        PackState state = plugin.installer().readState(id);
+        if (state == null) {
+            warn(sender, "没有这个数据包：" + id + "（先 /packshelf pack list）");
+            return;
+        }
+        try {
+            plugin.installer().disableInWorld(id);
+            info(sender, "已停用 " + id + "：目录已移出 datapacks（备份在插件目录 backup/），cache 与状态保留");
+            info(sender, "它仍会出现在 pack list（状态 disabled），需要时可直接 pack enable 恢复");
+            warn(sender, "停用同样要重启才彻底生效（记分项/标签不会被自动清理）");
+        } catch (IOException e) {
+            warn(sender, "停用失败：" + e.getMessage());
+        }
+    }
+
+    /** 删除：世界目录 + cache + state + 历史备份全部清掉，之后 pack list 里不再出现。 */
     private void remove(CommandSender sender, String[] args) {
         if (args.length < 3) {
             info(sender, "用法：/packshelf pack remove <id>");
             return;
         }
         String id = args[2].toLowerCase(Locale.ROOT);
-        try {
-            plugin.installer().removeFromWorld(id);
-            info(sender, "已把 " + id + " 移出 datapacks（旧目录在插件目录 backup/ 下，cache 保留）");
-            warn(sender, "移除数据包同样需要重启（记分项/标签不会被自动清理）");
-        } catch (IOException e) {
-            warn(sender, "移除失败：" + e.getMessage());
+        if (rejectBundled(sender, id, "remove")) {
+            return;
         }
+        try {
+            String summary = plugin.installer().purge(id);
+            info(sender, "已删除 " + id + "：" + summary);
+            if (plugin.installer().isInWorld(id)) {
+                warn(sender, "注意：世界目录仍在（删除失败？），请检查 " + plugin.installer().targetDir(id));
+            } else {
+                info(sender, "pack list 里不会再出现该 id；世界目录已不存在");
+            }
+            warn(sender, "如果它此前在运行中被加载过，仍需重启才能清掉它的记分项/标签残留");
+        } catch (IOException e) {
+            warn(sender, "删除失败：" + e.getMessage());
+        }
+    }
+
+    /** 内置包随 jar 发布：disable/remove 都拒绝，避免下次启动又被重新释放造成困惑。 */
+    private boolean rejectBundled(CommandSender sender, String id, String action) {
+        if (!id.equals(plugin.settings().bundled().id())) {
+            return false;
+        }
+        warn(sender, "内置包 " + id + " 不能 " + action + "：它随 jar 发布，下次启动会被重新释放");
+        info(sender, "要停用内置包，请改 plugins/PackShelf/config.yml 的 bundled.enabled: false 后重启");
+        return true;
     }
 
     // ── update（插件自身）──────────────────────────────────────────────────
@@ -284,7 +339,8 @@ public final class PackShelfCommand implements CommandExecutor, TabCompleter {
         info(sender, "  pack list                   列出已登记的数据包");
         info(sender, "  pack fetch <url> [...]      从 GitHub 抓取（不碰世界）");
         info(sender, "  pack enable <id>            写入 datapacks 并（按需）启用");
-        info(sender, "  pack remove <id>            移出 datapacks");
+        info(sender, "  pack disable <id>           停用（移出 datapacks，保留 cache/state，可再 enable）");
+        info(sender, "  pack remove <id>            删除（世界目录 + cache + state + 备份，list 不再出现）");
         info(sender, "  update [check|apply]        插件自身更新");
     }
 
@@ -304,13 +360,13 @@ public final class PackShelfCommand implements CommandExecutor, TabCompleter {
             candidates = List.of("status", "bundled", "pack", "update");
         } else if (args.length == 2) {
             candidates = switch (args[0].toLowerCase(Locale.ROOT)) {
-                case "pack" -> List.of("list", "fetch", "enable", "remove");
+                case "pack" -> List.of("list", "fetch", "enable", "disable", "remove");
                 case "bundled" -> List.of("reload");
                 case "update" -> List.of("check", "apply");
                 default -> List.of();
             };
         } else if (args.length == 3 && "pack".equalsIgnoreCase(args[0])
-                && ("enable".equalsIgnoreCase(args[1]) || "remove".equalsIgnoreCase(args[1]))) {
+                && ("enable".equalsIgnoreCase(args[1]) || "disable".equalsIgnoreCase(args[1]) || "remove".equalsIgnoreCase(args[1]))) {
             candidates = new ArrayList<>();
             for (PackState s : plugin.installer().listStates()) {
                 candidates.add(s.id());

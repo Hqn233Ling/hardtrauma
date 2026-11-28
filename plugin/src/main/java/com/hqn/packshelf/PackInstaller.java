@@ -146,6 +146,14 @@ public final class PackInstaller {
         }
         String sha = hashTree(cache);
         RestartCheck restart = detectRestart(cache);
+        // 内容与世界上那份一致时**不要动目录**：启动阶段替换一个已加载的数据包目录，
+        // 会让 DatapackManager 认为它未启用（实测 status 会报「未启用」），也没必要多写 319 个文件。
+        if (Files.isRegularFile(target.resolve("pack.mcmeta")) && sha.equals(hashTree(target))) {
+            PackState same = new PackState(id, PackState.KIND_BUNDLED, "jar:datapack", version, sha,
+                    PackState.STATUS_ENABLED, restart.needed(), restart.reasons(), Instant.now().toString());
+            same.write(stateFile(id));
+            return new InstallResult(false, countFiles(target), sha, restart.needed(), restart.reasons(), target);
+        }
         swapIntoWorld(id, cache);
         PackState state = new PackState(id, PackState.KIND_BUNDLED, "jar:datapack", version, sha,
                 PackState.STATUS_ENABLED, restart.needed(), restart.reasons(), Instant.now().toString());
@@ -291,8 +299,11 @@ public final class PackInstaller {
         return out;
     }
 
-    /** 移除一个包：目录移出 datapacks（挪到 backup），状态置 disabled，cache 保留。 */
-    public boolean removeFromWorld(String id) throws IOException {
+    /**
+     * 停用一个包（可逆）：目录移出 datapacks（挪到 backup），状态置 disabled，
+     * **cache 与 state 都保留**，所以 {@code pack list} 里仍然看得到它。
+     */
+    public void disableInWorld(String id) throws IOException {
         Path target = targetDir(id);
         if (Files.isDirectory(target)) {
             Path backup = backupDir(id);
@@ -303,7 +314,81 @@ public final class PackInstaller {
         if (state != null) {
             state.withStatus(PackState.STATUS_DISABLED).write(stateFile(id));
         }
-        return true;
+    }
+
+    /**
+     * 彻底删除一个包（不可逆）：世界目录、cache、state、以及它的所有 backup 一起清掉。
+     * 删完 {@code pack list} 里就不会再有它。
+     *
+     * @return 给命令输出用的摘要
+     */
+    public String purge(String id) throws IOException {
+        List<String> done = new ArrayList<>();
+
+        Path target = targetDir(id);
+        if (Files.exists(target)) {
+            deleteRecursively(target);
+            done.add("世界目录");
+        }
+
+        Path cache = cacheDir(id);
+        if (Files.exists(cache)) {
+            deleteRecursively(cache);
+            done.add("cache");
+        }
+
+        Path state = stateFile(id);
+        if (Files.deleteIfExists(state)) {
+            done.add("state");
+        }
+
+        // 该 id 的所有历史备份（<id>-<epoch>）
+        Path backupRoot = dataDir().resolve("backup");
+        if (Files.isDirectory(backupRoot)) {
+            int backups = 0;
+            try (Stream<Path> list = Files.list(backupRoot)) {
+                for (Path p : (Iterable<Path>) list::iterator) {
+                    if (Files.isDirectory(p) && p.getFileName().toString().startsWith(id + "-")) {
+                        deleteRecursively(p);
+                        backups++;
+                    }
+                }
+            }
+            if (backups > 0) {
+                done.add(backups + " 份 backup");
+            }
+        }
+        return done.isEmpty() ? "什么都没删（该 id 既不在世界也没有缓存/状态）" : String.join("、", done) + " 已删除";
+    }
+
+    /** 该 id 的目录当前是否在 world/datapacks 下且是合法包。 */
+    public boolean isInWorld(String id) {
+        return Files.isRegularFile(targetDir(id).resolve("pack.mcmeta"));
+    }
+
+    /** world/datapacks 里存在、但 state 里没有登记为“已启用”的目录（手工拷进去的包）。 */
+    public List<String> unregisteredWorldDirs() {
+        List<String> out = new ArrayList<>();
+        Path root = worldRoot(config.bundled().world()).resolve("datapacks");
+        if (!Files.isDirectory(root)) {
+            return out;
+        }
+        try (Stream<Path> list = Files.list(root)) {
+            for (Path p : (Iterable<Path>) list::iterator) {
+                if (!Files.isDirectory(p) || !Files.isRegularFile(p.resolve("pack.mcmeta"))) {
+                    continue;
+                }
+                String id = p.getFileName().toString();
+                PackState state = readState(id);
+                if (state == null || !PackState.STATUS_ENABLED.equals(state.status())) {
+                    out.add(id);
+                }
+            }
+        } catch (IOException e) {
+            plugin.getLogger().warning("扫描 world/datapacks 失败：" + e.getMessage());
+        }
+        out.sort(String::compareTo);
+        return out;
     }
 
     // ── 校验 / 工具 ─────────────────────────────────────────────────────────
