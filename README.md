@@ -111,7 +111,6 @@ tools/                               物品同步、卸载覆盖、分层规则�
 - [`doc/injury-system.md`](doc/injury-system.md) — 机制设计规格（数值、修饰器、判定链）
 - [`doc/conventions.md`](doc/conventions.md) — 实现约定（物品副本以 loot_table 为准、卸载登记、例行检查）
 - [`doc/github-upload.md`](doc/github-upload.md) — 发布到 GitHub 的流程
-- [`doc/handoff.md`](doc/handoff.md) — **跨会话交接**：当前状态、关键路径、验证清单、未完成项、已知坑（新会话先看这份）
 
 ## 说明
 
