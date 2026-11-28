@@ -1,7 +1,7 @@
 # hardtrauma 数据包 · 跨会话交接
 
 > 只记「下一位不看历史记录也能接着干」的信息。规格看 `doc/injury-system.md`，分层与数值契约看 `doc/architecture.md`，约定看 `doc/conventions.md`。
-> **本仓库只有数据包**；配套插件是独立仓库，见下文「配套插件」。
+> **本仓库只有数据包**，不含任何插件代码。
 
 ## 目标
 
@@ -14,17 +14,9 @@ Minecraft Java **26.3** 写实伤情系统数据包（失血 / 内出血 / 感�
 | 项目根（唯一权威） | `D:\Minecraft\.minecraft\versions\26.3-Fabric 0.20.1\saves\hardtrauma_datapack\datapacks\hardtrauma` |
 | 版本 / 格式 | MC 26.3；`pack.mcmeta` = `min_format [121,0]` / `max_format 121`（无 `pack_format` 键） |
 | 规模 | git 跟踪 **331** 个文件；`function/` **223** 个 mcfunction；advancement **52**；配置项 **92** |
-| git | HEAD `c3eb9b9`，已推送，工作区干净 |
+| git | `main` 已推送、工作区干净（精确 SHA 用 `git rev-parse --short HEAD`） |
 | 远程 | `https://github.com/Hqn233Ling/hardtrauma`（**private**，数据包） |
 | 版本线 | `main` = 26.3（现行）；`legacy/26.2` + 标签 `26.2-final` = 26.2（已停止更新，仅存档/回滚） |
-
-## 配套插件（独立仓库，不在此处）
-
-- 本地：`D:\DSH\packshelf`（在存档目录之外，避免和数据包混放）
-- GitHub：`Hqn233Ling/packshelf`（**public**），已发 Release `v0.1.0` / `v0.1.1`
-- 定位：**不内置任何数据包**。`/packshelf pack fetch <仓库链接>` 抓取 → `pack enable` 第二步落盘；
-  含 `dialog`/`enchantment` 的包必须**完整重启**（`/reload` 不生效），本包就是这种情况。
-- 插件的命令、目录布局、已知限制一律以该仓库 `README.md` 为准，**这里不重复**。
 
 ## 数据包改动记录（1–7 轮，均已本地验证）
 
@@ -42,7 +34,6 @@ Minecraft Java **26.3** 写实伤情系统数据包（失血 / 内出血 / 感�
 - 连锁放**分发层**（`event/hurt/…`）而不是单元层 —— 需求是「重新随机部位」，放单元层会变成同部位重复叠加。
 - 总开关用玩家标签 —— 管理员一条命令切换，且不占身体数据字段。
 - 26.3 语法：loot table 用 `modifier[].type`（不是 `functions[].function`）；advancement 内联谓词用 `type`，但 loot **condition 对象**仍是 `condition`。**不要全局替换。**
-- **数据包与插件解耦**：数据包不依赖插件即可用；插件不内置数据包。二者各自独立仓库、独立发布。
 
 ## 环境与关键路径
 
