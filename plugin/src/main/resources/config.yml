@@ -1,0 +1,32 @@
+# HardTrauma 插件配置
+#
+# 插件的职责：把 jar 里内置的数据包释放到世界的 datapacks 目录，并定期检查 GitHub Releases。
+
+# ── 数据包 ──
+datapack:
+  # auto = 服务器主世界（Bukkit.getWorlds().get(0)）的 datapacks 目录；也可填某个世界名
+  world: auto
+  # 每次启动都重新释放（false = 只在插件版本变化时释放，启动更快）
+  reinstall-on-start: false
+  # 释放前清空目标目录。会删掉你手工改过的文件；想保留改动就设成 false
+  clean: true
+  # 释放后自动启用并触发一次 minecraft:reload（首次安装建议直接重启，更保险）
+  auto-enable: true
+
+# ── GitHub 更新 ──
+update:
+  enabled: true
+  owner: Hqn233Ling
+  repo: hardtrauma
+  # 启动后多少秒做第一次检查
+  first-check-seconds: 30
+  # 检查间隔（分钟）；0 = 只在启动时检查一次
+  interval-minutes: 360
+  # notify  = 只提示版本与下载页
+  # download= 下载到插件目录并提示（默认）
+  # swap    = 下载并在停服时尝试替换插件 jar（Windows 下运行中的 jar 通常替换失败，会打日志说明）
+  mode: download
+  # 是否允许用 release 附件里的数据包 zip 覆盖内置数据包（默认关闭，避免与插件版本错配）
+  datapack-from-release: false
+  # 可选：GitHub token。公开仓库留空即可；只是提升 API 额度，不会写进日志
+  token: ""

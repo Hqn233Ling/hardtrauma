@@ -92,6 +92,18 @@ tools/                               物品同步、卸载覆盖、分层规则�
 | `/execute as <玩家> run function hardtrauma:core/player/off` | 冻结该玩家的伤情系统（数据保留，摘掉全部修饰器） |
 | `/execute as <玩家> run function hardtrauma:core/player/on` | 解冻并按现有伤情立刻复算 |
 
+## 插件（Paper 26.3）
+
+`plugin/` 是一个把**本数据包内置进 jar** 的 Paper 插件，附带 GitHub Releases 自动更新：
+
+- 启动时把 `pack.mcmeta` + `data/` 释放到 `<存档>/datapacks/hardtrauma`，并按版本号决定是否重写；
+- `datapack enable` 首选 Paper 的 DatapackManager，拿不到就退回原版命令；
+- 定期查 `repos/<owner>/<repo>/releases/latest`，按 `update.mode` 提示 / 下载 / 停服时替换；
+- 命令：`/hardtrauma status|reload|update [check|apply]`（权限 `hardtrauma.admin`）。
+
+构建与发布流程见 [`plugin/README.md`](plugin/README.md)；CI 在 `.github/workflows/build.yml`，
+打 `v*` tag 会自动发布带插件 jar 与数据包 zip 的 Release。
+
 ## 文档
 
 - [`doc/injury-system.md`](doc/injury-system.md) — 机制设计规格（数值、修饰器、判定链）

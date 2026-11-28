@@ -16,21 +16,23 @@ Minecraft Java **26.3** 写实伤情系统数据包（失血 / 内出血 / 感�
 | git | HEAD `218e99e`（已推送）；**当前 290 项未提交：分层重构 + 数值配置化，等用户确认后再提交** |
 | 远程 | `https://github.com/Hqn233Ling/hardtrauma`（**private**）；版本线见下 |
 | 逻辑分层 | `function/` 已拆为 `core/ event/ state/ action/ view/` 五层，契约见 `doc/architecture.md`，护栏 `tools/check-layers.mjs` |
+| 插件 | `plugin/`（Paper 26.3，Java 25 + Gradle 9）：内置数据包 + GitHub 自动更新，说明见 `plugin/README.md` |
+| 测试服 | `D:\Minecraft\.servers\hardtrauma-26.3`（Paper 26.3-263 / JDK 25 / RCON 25577），冒烟脚本 `D:\Minecraft\.servers\run-smoke.ps1`（两阶段，10 条断言） |
 
 | 分支 / 标签 | 游戏版本 | 格式 | 状态 |
 | --- | --- | --- | --- |
 | `main` | **26.3** | 121 | 现行开发线 |
 | `legacy/26.2`（标签 `26.2-final`） | 26.2 | 107 | **已停止更新**，仅存档/回滚，README 顶部有归档横幅 |
 
-最近七轮改动（均已本地验证，**服务器 `/reload` 未复验**）：
+最近八轮改动（前七轮已本地验证；第八轮已在真实 Paper 26.3 服务端冒烟通过）：
 
 1. **道具使用判定**：`custom_data` 精确匹配换成 `minecraft:use_cooldown.cooldown_group = hardtrauma:<item>` 标记（13 个物品定义 = 7 loot + 6 recipe，7 个 `use_*` 进度）。
 2. **个人总开关**：玩家标签 `hqn.active`（`core/player/init` 默认给）；`core/player/off` 摘掉全部 53 个属性修饰器、`core/player/on` 复算；关闭期间不结算、不记新伤、道具退还。
 3. **受伤连锁**：36 个分发函数末尾按档位概率（轻 10% / 中 25% / 重 50% / 致命 90%）**重新掷部位**再施加一次，可连锁；`ht.chain` 上限额外 4 次，`core/second` 每秒清零。
 4. **施治解钳（按部位）**：新增宏函数 `state/hemostat/release`（`{part,name}`），绷带 6 + 夹板 4 + 剪刀拆包扎 6 共 16 个结算函数在**守卫/疼痛检定之后**调用，只摘该部位的 `ht.hemo.<部位>`，六处都不剩时连汇总 `ht.hemo` 一起摘掉（否则 tick 还每刻比对位置）；`state/hemostat/clear`（移动即全解）保持不变。剪刀的**切割引流窗口不解钳** —— 钳子正压在这一处，切开不该突然飙血。
 5. **全身性伤型（不分部位）**：新增宏函数 `event/global/add`（`{kind,amount,label,stat}`，六部位同加 + 即时封顶 + `core/recalc/effect` + 播报）与 5 条进度：`global/infect/zombie`（僵尸类近战 `inf+4`）、`global/infect/venom`（蜘蛛 `inf+3`）、`global/ibl/warden_sonic`（声波 `ibl+20`）、`global/ibl/warden_melee`（守卫近战 `ibl+8`）、`global/ibl/explosion`（`taken≥4` 的爆炸 `ibl+8`）+ 3 条新伤害标签 `tags/damage_type/global/{melee,sonic_boom,explosion}`。**26.3 的字段位置**：`taken`/`dealt` 在 `damage` 下，`tags`/`source_entity`/`direct_entity`/`is_direct` 在 **`damage.type` 里面**（照原版 `adventure/overoverkill` 抄）；实体谓词用组件式映射 `{"minecraft:entity_type": [...]}`（26.2 起 `type` 改名 `entity_type`、键带命名空间）。
-6. **数据/逻辑分层（未提交）**：`function/` 222 个文件拆成五层 —— `core/` 23（load/unload/tick/second/regen + recalc/ + player/）、`event/` 42（hurt/ 36 分发 + global/ 6）、`state/` 109（hurt/ 72 单元 + bleed/progress/regen/bandage/splint/tear/effect/hemostat/addict/pain/frac）、`action/` 47（item/ 全部）、`view/` 1（debug/report）。引用按「只改 `function <id>` 与 `"function": "<id>"` 两种上下文」重写 505 处，**`advancement … only hardtrauma:<id>` 一律不动**（进度 id 未变，且与函数 id 同名，盲改会炸）。新增 `doc/architecture.md`（契约）与 `tools/check-layers.mjs`（7 条规则 + 正反自测）。
-7. **数值配置化（未提交）**：新增 objective `ht.cfg` 与 `core/config.mcfunction`（92 个配置项），把**原本是记分板量**的数值全部集中：严重度 8/15/25/40、连锁概率 10/25/50/90 + 上限 4、加权权重（`#w.*`）、疼痛权重（`#wp.*`）、落点累计边界（`#cu.*`）、阈值（`#blunt.t*`、`#inf.*`、`#blind.*`）、换算与间隔（`#cap`/`#bleed.*`/`#pain.*`/`#sec.ticks`/`#grow.*`/`#max.*`/`#regen.*`）、治疗与后果（`#bandage.*`/`#cut.*`/`#mend.*`/`#addict.*`/`#hemo.*`）、全身性伤型（`#g.*`）。逻辑层改写 895 处引用，玩家分数上的裸增减清零。**有意保留硬编码**：原版药水效果、属性修饰器 amount、`/damage` 伤害量、粒子数、`random value` 骰面。护栏 `tools/check-balance.mjs`（B1 引用必有定义 / B2 无死配置 / B3 只有 config 能写 ht.cfg / B4 宏传参已定义 / B5 禁止 `matches >=` 这类非法比较，含正反自测）。
+6. **数据/逻辑分层**：`function/` 222 个文件拆成五层 —— `core/` 23（load/unload/tick/second/regen + recalc/ + player/）、`event/` 42（hurt/ 36 分发 + global/ 6）、`state/` 109（hurt/ 72 单元 + bleed/progress/regen/bandage/splint/tear/effect/hemostat/addict/pain/frac）、`action/` 47（item/ 全部）、`view/` 1（debug/report）。引用按「只改 `function <id>` 与 `"function": "<id>"` 两种上下文」重写 505 处，**`advancement … only hardtrauma:<id>` 一律不动**（进度 id 未变，且与函数 id 同名，盲改会炸）。新增 `doc/architecture.md`（契约）与 `tools/check-layers.mjs`（7 条规则 + 正反自测）。
+7. **数值配置化**：新增 objective `ht.cfg` 与 `core/config.mcfunction`（92 个配置项），把**原本是记分板量**的数值全部集中：严重度 8/15/25/40、连锁概率 10/25/50/90 + 上限 4、加权权重（`#w.*`）、疼痛权重（`#wp.*`）、落点累计边界（`#cu.*`）、阈值（`#blunt.t*`、`#inf.*`、`#blind.*`）、换算与间隔（`#cap`/`#bleed.*`/`#pain.*`/`#sec.ticks`/`#grow.*`/`#max.*`/`#regen.*`）、治疗与后果（`#bandage.*`/`#cut.*`/`#mend.*`/`#addict.*`/`#hemo.*`）、全身性伤型（`#g.*`）。逻辑层改写 895 处引用，玩家分数上的裸增减清零。**有意保留硬编码**：原版药水效果、属性修饰器 amount、`/damage` 伤害量、粒子数、`random value` 骰面。护栏 `tools/check-balance.mjs`（B1 引用必有定义 / B2 无死配置 / B3 只有 config 能写 ht.cfg / B4 宏传参已定义 / B5 禁止 `matches >=` 这类非法比较，含正反自测）。
 
 ## 关键决策
 
@@ -71,7 +73,8 @@ node "$root\tools\check-balance.mjs"          # 期望：自测通过 + 92 项�
 5. **实机复验两条行为假设**：① 五个 `global/*` 进度确实触发（`/damage @s 4 minecraft:mob_attack by <僵尸>`）；② 举盾完全格挡时 `taken = 0`、不传染。
 6. 可选：连锁上限 `#chain.max`（默认 4）若想更长尾巴，改 `core/config` 一处即可（不必再动 36 个分发函数）。
 7. 可选：`use_cooldown` 附带 1 刻冷却；若想完全无副作用，可试 `seconds: 0.0`（未验证）。
-8. **提交本轮两项重构**（分层 + 数值配置，290 项）：用户确认后再 commit/push。
+8. **插件 + CI（本轮）**：`plugin/`（Paper 26.3 / Java 25 / Gradle 9），把仓库根目录 `pack.mcmeta` + `data/**` 打进 jar 的 `datapack/` 前缀，启动释放到 `<存档>/datapacks/hardtrauma`；`GitHubUpdater` 查 Releases、比较 tag、下载、按 `update.mode` 通知/下载/停服替换；命令 `/hardtrauma status|reload|update`。CI `.github/workflows/build.yml`：push 出 artifact，`v*` tag 自动发 Release（插件 jar + 数据包 zip）。
+9. **本机测试环境**：JDK 25 与 Gradle 9.8.2 已装到 `D:\Minecraft\.tools`；Paper 26.3-263 在 `D:\Minecraft\.servers\hardtrauma-26.3`；冒烟脚本两阶段 + RCON，10 条断言全过。
 
 ## 坑
 

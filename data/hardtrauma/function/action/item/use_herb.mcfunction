@@ -11,17 +11,17 @@ execute unless entity @s[tag=hqn.active] run loot give @s loot hardtrauma:items/
 execute unless entity @s[tag=hqn.active] run tellraw @s {"text":"[伤情] 总开关未开启，道具已退还","color":"gray"}
 execute unless entity @s[tag=hqn.active] run return fail
 
-scoreboard players operation scoreboard players remove @s ht.hd.inf -= #herb.inf ht.cfg
+scoreboard players operation @s ht.hd.inf -= #herb.inf ht.cfg
 execute if score @s ht.hd.inf matches ..0 run scoreboard players set @s ht.hd.inf 0
-scoreboard players operation scoreboard players remove @s ht.ts.inf -= #herb.inf ht.cfg
+scoreboard players operation @s ht.ts.inf -= #herb.inf ht.cfg
 execute if score @s ht.ts.inf matches ..0 run scoreboard players set @s ht.ts.inf 0
-scoreboard players operation scoreboard players remove @s ht.al.inf -= #herb.inf ht.cfg
+scoreboard players operation @s ht.al.inf -= #herb.inf ht.cfg
 execute if score @s ht.al.inf matches ..0 run scoreboard players set @s ht.al.inf 0
-scoreboard players operation scoreboard players remove @s ht.ar.inf -= #herb.inf ht.cfg
+scoreboard players operation @s ht.ar.inf -= #herb.inf ht.cfg
 execute if score @s ht.ar.inf matches ..0 run scoreboard players set @s ht.ar.inf 0
-scoreboard players operation scoreboard players remove @s ht.ll.inf -= #herb.inf ht.cfg
+scoreboard players operation @s ht.ll.inf -= #herb.inf ht.cfg
 execute if score @s ht.ll.inf matches ..0 run scoreboard players set @s ht.ll.inf 0
-scoreboard players operation scoreboard players remove @s ht.lr.inf -= #herb.inf ht.cfg
+scoreboard players operation @s ht.lr.inf -= #herb.inf ht.cfg
 execute if score @s ht.lr.inf matches ..0 run scoreboard players set @s ht.lr.inf 0
 
 ## 上限与感染效果立刻跟着重算；反胃/中毒会在 3 秒内自然过期

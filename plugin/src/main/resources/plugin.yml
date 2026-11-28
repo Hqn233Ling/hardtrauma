@@ -1,0 +1,20 @@
+name: HardTrauma
+version: '${version}'
+main: com.hqn233ling.hardtrauma.HardTraumaPlugin
+api-version: '26.3'
+authors: [Hqn233Ling]
+description: 写实伤情系统数据包（内置）+ 自动检查/获取 GitHub 更新
+website: https://github.com/Hqn233Ling/hardtrauma
+commands:
+  hardtrauma:
+    description: HardTrauma 状态、重装数据包与更新检查
+    usage: |
+      /hardtrauma status
+      /hardtrauma reload
+      /hardtrauma update [check|apply]
+    aliases: [ht]
+    permission: hardtrauma.admin
+permissions:
+  hardtrauma.admin:
+    description: 允许管理内置数据包与更新
+    default: op

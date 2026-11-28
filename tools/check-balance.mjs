@@ -1,10 +1,12 @@
-// 数值配置引用审查（core/config 是记分板数值的唯一来源）
-// 契约见 doc/architecture.md §七。五条规则：
+// 数值配置与命令形态审查（core/config 是记分板数值的唯一来源）
+// 契约见 doc/architecture.md §七。六条规则：
 //   B1 逻辑层引用的 `#名字 ht.cfg` 必须在 core/config 里有定义
 //   B2 core/config 里定义的每个名字都必须被引用（防死配置）
 //   B3 除 core/config 外，任何函数不得对 ht.cfg 赋值（唯一写入口）
 //   B4 宏参数里传的 holder（amt:"#g.*"）也必须已定义
-//   B5 不得把比较运算写进 matches（`matches >=` 是非法语法，本轮真踩过）
+//   B5 不得把比较运算写进 matches（`matches >=` 是非法语法，真踩过）
+//   B6 `scoreboard players operation` 后必须紧跟目标（@ 或 #），且一行不得出现两条 scoreboard 命令
+//      （批量改写时真踩过：整行被拼成 `operation scoreboard players remove @s …`，服务端加载直接失败）
 //
 // 用法：
 //   node tools/check-balance.mjs            检查
@@ -25,8 +27,12 @@ const DEF = /^scoreboard players set #([A-Za-z0-9_.]+) ht\.cfg -?\d+$/;
 const WRITE = /scoreboard players (set|add|remove|operation) #([A-Za-z0-9_.]+) ht\.cfg/;
 const MACRO_ARG = /amt:"#([A-Za-z0-9_.]+)"/g;
 const BAD_MATCHES = /\bmatches\s*(>=|<=|>|<)/;
+// operation 的目标必须立刻出现（@ 选择器或 # 假玩家），否则就是把命令拼坏了
+const BAD_OPERATION = /scoreboard players operation (?!@|#)/;
+// 一行里出现两次 scoreboard players：几乎总是拼接事故
+const DOUBLE_SCOREBOARD = /scoreboard players/gi;
 
-export function audit(defs, refs, writers, macroArgs, badLines = []) {
+export function audit(defs, refs, writers, macroArgs, badLines = [], syntaxLines = []) {
   const problems = [];
   for (const [holder, where] of refs) {
     if (!defs.has(holder)) problems.push(`[B1 未定义] #${holder} 被 ${where} 引用，但 core/config 没有定义`);
@@ -42,8 +48,11 @@ export function audit(defs, refs, writers, macroArgs, badLines = []) {
     if (!defs.has(holder)) problems.push(`[B4 宏参数未定义] ${where} 传入 #${holder}，但 core/config 没有定义`);
   }
   for (const [line, where] of badLines) {
-    // 再判一次：selfTest 直接喂样例，collect 那边已过滤，这里不能盲信
     if (BAD_MATCHES.test(line)) problems.push(`[B5 matches 语法] ${where}: ${line}`);
+  }
+  for (const [line, where] of syntaxLines) {
+    if (BAD_OPERATION.test(line)) problems.push(`[B6 operation 目标] ${where}: ${line}`);
+    else if ((line.match(DOUBLE_SCOREBOARD) ?? []).length > 1) problems.push(`[B6 重复命令] ${where}: ${line}`);
   }
   return problems;
 }
@@ -67,6 +76,7 @@ function collect() {
   const writers = [];
   const macroArgs = [];
   const badLines = [];
+  const syntaxLines = [];
   for (const file of walk(FN_DIR)) {
     if (file === CONFIG) continue;
     const rel = relative(FN_DIR, file).split(sep).join('/');
@@ -78,26 +88,32 @@ function collect() {
       if (w) writers.push([w[2], rel]);
       for (const m of t.matchAll(MACRO_ARG)) macroArgs.push([m[1], rel]);
       if (BAD_MATCHES.test(t)) badLines.push([t, rel]);
+      if (BAD_OPERATION.test(t) || (t.match(DOUBLE_SCOREBOARD) ?? []).length > 1) syntaxLines.push([t, rel]);
     }
   }
-  return { defs, refs, writers, macroArgs, badLines };
+  return { defs, refs, writers, macroArgs, badLines, syntaxLines };
 }
 
 function selftest() {
   const base = new Set(['a']);
   const cases = [
-    { defs: base, refs: [['a', 'x']], expect: 0 },                                        // 正常
-    { defs: base, refs: [['missing', 'x'], ['a', 'x']], expect: 1, want: 'B1' },           // 引用未定义
-    { defs: base, refs: [['a', 'x']], writers: [['a', 'y']], expect: 1, want: 'B3' },      // 别处写配置
-    { defs: new Set(['a', 'unused']), refs: [['a', 'x']], expect: 1, want: 'B2' },         // 死配置
-    { defs: base, refs: [['a', 'x']], macroArgs: [['nope', 'z']], expect: 1, want: 'B4' }, // 宏传参未定义
-    { defs: base, refs: [['a', 'x']], macroArgs: [['a', 'z']], expect: 0 },               // 宏传参已定义
+    { defs: base, refs: [['a', 'x']], expect: 0 },
+    { defs: base, refs: [['missing', 'x'], ['a', 'x']], expect: 1, want: 'B1' },
+    { defs: base, refs: [['a', 'x']], writers: [['a', 'y']], expect: 1, want: 'B3' },
+    { defs: new Set(['a', 'unused']), refs: [['a', 'x']], expect: 1, want: 'B2' },
+    { defs: base, refs: [['a', 'x']], macroArgs: [['nope', 'z']], expect: 1, want: 'B4' },
+    { defs: base, refs: [['a', 'x']], macroArgs: [['a', 'z']], expect: 0 },
     { defs: base, refs: [['a', 'x']], badLines: [['execute if score @s x matches >= #y ht.cfg', 'f']], expect: 1, want: 'B5' },
     { defs: base, refs: [['a', 'x']], badLines: [['execute if score @s x matches 1..3 run say ok', 'f']], expect: 0 },
+    // B6 正反例
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['scoreboard players operation @s ht.x -= #a ht.cfg', 'f']], expect: 0 },
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['scoreboard players operation #tmp ht.const -= #a ht.cfg', 'f']], expect: 0 },
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['scoreboard players operation ht.x -= #a ht.cfg', 'f']], expect: 1, want: 'B6' },
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['scoreboard players operation scoreboard players remove @s ht.x -= #a ht.cfg', 'f']], expect: 1, want: 'B6' },
   ];
   let failed = 0;
   for (const c of cases) {
-    const got = audit(c.defs, c.refs, c.writers ?? [], c.macroArgs ?? [], c.badLines ?? []);
+    const got = audit(c.defs, c.refs, c.writers ?? [], c.macroArgs ?? [], c.badLines ?? [], c.syntaxLines ?? []);
     if (got.length !== c.expect) {
       failed++;
       console.log(`  ✗ 自测: 期望 ${c.expect} 条，得到 ${JSON.stringify(got)}`);
@@ -112,13 +128,14 @@ function selftest() {
 
 if (process.argv.includes('--selftest') && !selftest()) process.exit(1);
 
-const { defs, refs, writers, macroArgs, badLines } = collect();
-const problems = audit(defs, refs, writers, macroArgs, badLines);
+const { defs, refs, writers, macroArgs, badLines, syntaxLines } = collect();
+const problems = audit(defs, refs, writers, macroArgs, badLines, syntaxLines);
 console.log(
-  `配置项 ${defs.size} 个，引用 ${refs.length} 处，宏传参 ${macroArgs.length} 处，非法 matches ${badLines.length} 处`,
+  `配置项 ${defs.size} 个，引用 ${refs.length} 处，宏传参 ${macroArgs.length} 处，`
+  + `非法 matches ${badLines.length} 处，命令形态可疑 ${syntaxLines.length} 处`,
 );
 if (problems.length === 0) {
-  console.log('OK - 数值配置引用完整');
+  console.log('OK - 数值配置引用与命令形态均正常');
   process.exit(0);
 }
 for (const p of problems) console.log('  ' + p);
