@@ -60,7 +60,7 @@ node "$root\tools\check-item-sync.mjs"        # 期望：配对 6 组，不一�
 node "$root\tools\check-unload-coverage.mjs"  # 期望：未登记 0 项
 node "$root\tools\check-layers.mjs"           # 期望：自测通过 + 分层规则全部通过
 node "$root\tools\check-balance.mjs"          # 期望：自测通过 + 92 项配置 / 895 处引用 / 引用完整
-& 'C:\Users\Ling\.dsh\skills\datapack-development\scripts\lint-mcfunction.ps1' -Root $root -Quiet  # 期望：OK
+& "$env:USERPROFILE\.dsh\skills\datapack-development\scripts\lint-mcfunction.ps1" -Root $root -Quiet  # 期望：OK
 ```
 
 再用 minecode 的 `check_pack_structure`（`version: '26.3'`）应得 `files_scanned 331 / issue_count 0`；改 JSON 后跑一次全树 `JSON.parse`。命令语法用 `validate_command` 逐条验，**不要**用它验 JSON 结构。

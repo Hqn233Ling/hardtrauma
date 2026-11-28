@@ -15,7 +15,7 @@
 | GitHub 账号 | 需要有一个账号并登录 | `gh auth status` |
 | 凭据助手 | HTTPS 推送时负责登录 | `git config --get credential.helper` |
 
-本机三者均具备：Git 与 GitHub CLI 已安装并写入系统 PATH（**新开**终端可直接调用），凭据助手为 Git Credential Manager（`manager`），账号已登录为 `Hqn233Ling`。
+本机三者均具备：Git 与 GitHub CLI 已安装并写入系统 PATH（**新开**终端可直接调用），凭据助手为 Git Credential Manager（`manager`），账号已登录（`gh auth status` 可确认）。
 
 > 在已经打开、且早于安装动作的终端窗口里，`git` 可能仍报「不是内部或外部命令」。关掉重开即可，不必重装。
 
@@ -47,8 +47,8 @@ cd "D:\Minecraft\.minecraft\versions\26.3-Fabric 0.20.1\saves\hardtrauma_datapac
 
 ```powershell
 git init -b main
-git config user.name  "Hqn233Ling"
-git config user.email "132253214+Hqn233Ling@users.noreply.github.com"
+git config user.name  "<你的 GitHub 用户名>"
+git config user.email "<你的 GitHub noreply 邮箱>"   # 形如 12345678+<用户名>@users.noreply.github.com
 git config core.autocrlf false
 ```
 
@@ -190,9 +190,9 @@ GitHub CLI 的令牌保存在系统钥匙串/凭据管理器中，不会以明�
 
 | 项目 | 值 |
 | --- | --- |
-| 仓库地址 | <https://github.com/Hqn233Ling/hardtrauma> |
+| 仓库地址 | `https://github.com/<owner>/hardtrauma` |
 | 可见性 | Private |
 | 默认分支 | `main` |
-| 提交身份 | `Hqn233Ling` / `132253214+Hqn233Ling@users.noreply.github.com`（仅本仓库） |
+| 提交身份 | 仓库内已配置（`git config user.name` / `user.email`），未写入文档 |
 | 换行符策略 | `core.autocrlf = false` |
 | 凭据助手 | `manager` |
