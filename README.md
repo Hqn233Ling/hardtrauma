@@ -96,8 +96,8 @@ tools/                               物品同步、卸载覆盖、分层规则�
 
 数据包本身**不需要插件**：直接放进存档的 `datapacks/` 就能用。
 
-如果想让服务端「自动抓取/更新数据包」，用配套插件 **PackShelf**（Paper 26.3，作者 Hqn）：
-独立仓库 `Hqn233Ling/packshelf`。它**不内置本数据包**，安装方式是
+如果想让服务端「按链接抓取数据包」，用配套插件 **PackShelf**（Paper 26.3，作者 Hqn）：
+[`Hqn233Ling/packshelf`](https://github.com/Hqn233Ling/packshelf)。安装方式是
 
 ```
 /packshelf pack fetch https://github.com/Hqn233Ling/hardtrauma --as hardtrauma

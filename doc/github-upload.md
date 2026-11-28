@@ -38,7 +38,7 @@
 ### 1.2 打开终端并进入项目目录
 
 ```powershell
-cd "D:\Minecraft\.minecraft\versions\26.3\saves\新的世界\datapacks\hardtrauma"
+cd "D:\Minecraft\.minecraft\versions\26.3-Fabric 0.20.1\saves\hardtrauma_datapack\datapacks\hardtrauma"
 ```
 
 注意目录层级：仓库根目录应当就是 `pack.mcmeta` 所在的那一层，这样别人 `clone` 下来可以直接丢进存档的 `datapacks/`。
@@ -142,7 +142,7 @@ gh repo create hardtrauma --private --source=. --remote=origin --push `
 `git init`、`remote`、跟踪关系都已经配置好之后,每次修改完只需三步：
 
 ```powershell
-cd "D:\Minecraft\.minecraft\versions\26.3\saves\新的世界\datapacks\hardtrauma"
+cd "D:\Minecraft\.minecraft\versions\26.3-Fabric 0.20.1\saves\hardtrauma_datapack\datapacks\hardtrauma"
 
 git add -A
 git commit -m "feat: 添加出血机制"

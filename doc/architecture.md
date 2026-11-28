@@ -71,7 +71,7 @@ node tools/check-layers.mjs --selftest
 
 ## 五、移植到插件 / 模组时的对应关系
 
-数据侧原样保留（或打进 jar 当内置数据包），逻辑侧按层替换：
+数据侧原样保留（独立数据包），逻辑侧按层替换 —— 配套插件 `Hqn233Ling/packshelf` 走的就是「数据包独立、插件只负责安装」这条路：
 
 | 本包 | Paper 插件 | Fabric / NeoForge 模组 |
 | --- | --- | --- |
