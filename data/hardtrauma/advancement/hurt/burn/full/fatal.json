@@ -20,6 +20,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:hurt/burn/full/fatal"
+    "function": "hardtrauma:event/hurt/burn/full/fatal"
   }
 }

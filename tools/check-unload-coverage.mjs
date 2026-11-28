@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
 const FN_DIR = join(ROOT, 'data', 'hardtrauma', 'function');
-const UNLOAD = join(FN_DIR, 'unload.mcfunction');
+const UNLOAD = join(FN_DIR, 'core', 'unload.mcfunction');
 
 function walk(dir) {
   const out = [];

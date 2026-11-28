@@ -16,6 +16,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:item/use_bandage"
+    "function": "hardtrauma:action/item/use_bandage"
   }
 }

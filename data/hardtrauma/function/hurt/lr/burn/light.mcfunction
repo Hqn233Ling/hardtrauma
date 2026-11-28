@@ -1,3 +1,0 @@
-## 右腿 · 烧伤 · 轻伤（taken 0.5–1.999）：严重度 +8，封顶 100
-scoreboard players add @s ht.lr.burn 8
-execute if score @s ht.lr.burn matches 101.. run scoreboard players set @s ht.lr.burn 100

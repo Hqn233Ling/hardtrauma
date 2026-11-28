@@ -23,25 +23,27 @@
 
 ```
 pack.mcmeta                          元信息
-data/hardtrauma/function/
-  load / tick / second / unload      入口：加载、每刻分频、每秒结算、卸载清理
-  player/                            初始化、死亡检测与重置、首入发书
-  progress/  regen/                  30 秒推进的两条进度、伤口自愈
-  recalc/                            每秒对账：sum、max、ibl_attr、blunt、bandage、frac、splint、effect
-  bleed/                             失血派生、按档扣血、施加伤害
-  hurt/<伤型>/<区域>/<档>            36 个落点分发（掷区域内部位）
-  hurt/<部位>/<伤型>/<档>            72 个致伤单元（只写一个严重度）
-  bandage/mend  splint/mend          包扎收口、夹板退钝器
-  tear/                              撕裂扯松包扎、钝器震松夹板
-  effect/                            原版药水联动
-  hemostat/                          止血钳夹持：位置锚点、每刻比对、移动解除、施治时按部位解钳
-  global/                            全身性伤型（不分部位）：宏 add + infect/、ibl/ 各事件结算
-  addict/                            成瘾值结算、视角抖动（宏）
-  pain/                              疼痛值重算（加权派生）、疼痛检定
-  frac/cause  frac/heal             骨折触发与 120 秒愈合
-  item/                              物品：use_*（触发）与 bandage/、scissors/、scissors/cut/、splint/、hemostat/（结算）
-  debug/report                      诊断读数（只读）
-data/hardtrauma/advancement/         触发器：hurt/ 36 个致伤进度 + global/ 5 个全身伤型进度 + 物品使用 + 首次进入
+data/hardtrauma/function/            ← 逻辑层（五层，依赖只能自上而下）
+  core/                              引擎骨架：load / unload / tick / second / regen
+    recalc/                          每秒对账：sum、max、ibl_attr、blunt(+_apply)、bandage、frac、splint、effect
+    player/                          初始化、死亡检测与重置、首入发书、个人总开关 on/off
+  event/                             事件入口（由进度触发；不消费物品）
+    hurt/<伤型>/<区域>/<档>          36 个落点分发（掷区域内部位 + 连锁）
+    global/<伤型>/<事件>             5 个全身性触发结算 + 宏 add
+  state/                             状态与派生（写分数/标签，每秒演化）
+    hurt/<部位>/<伤型>/<档>          72 个致伤单元（只写一个严重度）
+    bleed/                           失血派生、按档扣血、施加伤害
+    progress/  regen/                30 秒推进的两条进度、伤口自愈
+    bandage/  splint/                包扎收口、夹板退钝器
+    tear/                            撕裂扯松包扎、钝器震松夹板
+    effect/                          原版药水联动
+    hemostat/                        夹持锚点、每刻比对、移动解除、施治时按部位解钳
+    addict/  pain/  frac/            成瘾、疼痛派生与检定、骨折触发与愈合
+  action/                            道具层（唯一可消耗 / 发放物品）
+    item/                            use_*（触发）、give_*（调试发放）、bandage/、scissors/、scissors/cut/、splint/、hemostat/（结算）
+  view/                              只读表现
+    debug/report                     诊断读数
+data/hardtrauma/advancement/         触发器（数据↔逻辑的胶水）：hurt/ 36 + global/ 5 + 物品使用 + 首次进入
 data/hardtrauma/tags/damage_type/    伤型 × 区域组合标签（9 条）+ 全身触发 3 条（melee / sonic_boom / explosion）
 data/hardtrauma/dialog/              部位选择弹窗（bandage / scissors / scissors_cut / splint / hemostat）
 data/hardtrauma/predicate/effect/    药水在场判定（3 条）
@@ -49,10 +51,12 @@ data/hardtrauma/predicate/player/    下蹲判定（1 条，剪刀切窗用）
 data/hardtrauma/damage_type/         失血伤害类型
 data/hardtrauma/loot_table/items/    物品权威定义（8 个）
 data/hardtrauma/recipe/              物品配方（6 个）
-data/minecraft/tags/                 挂载 load / tick / unload 与伤害类型标签
-doc/                                 设计规格与实现约定
-tools/                               物品同步、卸载覆盖两个检查脚本
+data/minecraft/tags/                 挂载 core 的 load / tick / unload 与伤害类型标签
+doc/                                 设计规格、分层契约与实现约定
+tools/                               物品同步、卸载覆盖、分层规则、数值配置四个检查脚本
 ```
+
+分层契约与新增文件的落位规则见 [`doc/architecture.md`](doc/architecture.md)；机器检查为 `node tools/check-layers.mjs`。**所有记分板数值（严重度 / 概率 / 权重 / 阈值 / 间隔）只在 [`core/config.mcfunction`](data/hardtrauma/function/core/config.mcfunction) 写一次**，逻辑层只引用 `#名字 ht.cfg`，护栏为 `node tools/check-balance.mjs`（契约见 architecture.md §七）。
 
 ## 已实现的功能
 
@@ -69,24 +73,24 @@ tools/                               物品同步、卸载覆盖两个检查脚�
 - **伤害吸收**：带 `absorption` 的玩家不受钝器伤减益影响 —— 受击结算末尾立即清掉钝器修饰器，吸收期间每秒对账也不重挂；吸收消失后自动恢复。
 - **金浆果**：甜浆果 + 金粒（原型发光浆果）。食用给伤害吸收 I 300 秒并 ht.addict +80（封顶 100）；喝牛奶 ht.addict −50（原版牛奶同时清空全部效果）。
 - **疼痛**：`ht.pain` 取值 0 ~ 100，由 6 部位 × 3 伤型共 18 个伤情单元加权求和派生（部位权重与上限同一套，伤型 钝器 1 / 撕裂 2 / 烧伤 2，加权和 ÷250 上取整），每秒随伤口重算，不是累积量。疼痛越高越容易失手：手术剪刀的两套窗口（拆包扎、下蹲切割）都在选定部位后过一次检定，失败率 = 疼痛 ÷ 2（%），失手则这一处什么都不做，可以立刻重试。
-- **诊断**：`/function hardtrauma:debug/report` 或诊断手册，只读列出六部位读数、疼痛与当前状态。
+- **诊断**：`/function hardtrauma:view/debug/report` 或诊断手册，只读列出六部位读数、疼痛与当前状态。
 - **上手引导**：首次进入自动发一本《伤情手册》（14 页，tick 进度触发，只发一次），只讲伤情大致表现与各道具配方。
-- **个人总开关**：只有带玩家标签 `hqn.active` 的人参与状态计算（新玩家默认带上）。`tag @s remove hqn.active` 即冻结该玩家：伤情数据全部保留、属性修饰器一次性摘掉、不再新记伤、道具原样退还；`execute as <玩家> run function hardtrauma:player/on` 恢复。详见文档 §12。
+- **个人总开关**：只有带玩家标签 `hqn.active` 的人参与状态计算（新玩家默认带上）。`tag @s remove hqn.active` 即冻结该玩家：伤情数据全部保留、属性修饰器一次性摘掉、不再新记伤、道具原样退还；`execute as <玩家> run function hardtrauma:core/player/on` 恢复。详见文档 §12。
 
 ## 调试入口
 
 | 命令 | 作用 |
 | --- | --- |
-| `/function hardtrauma:debug/report` | 打印六部位读数（需 `ht.diag` 标签，手册会自己加） |
-| `/function hardtrauma:item/give_bandage` | 给一份绷带 |
-| `/function hardtrauma:item/give_diagnostic` | 给一本诊断手册 |
-| `/function hardtrauma:player/first_join` | 手动补发一本《伤情手册》 |
+| `/function hardtrauma:view/debug/report` | 打印六部位读数（需 `ht.diag` 标签，手册会自己加） |
+| `/function hardtrauma:action/item/give_bandage` | 给一份绷带 |
+| `/function hardtrauma:action/item/give_diagnostic` | 给一本诊断手册 |
+| `/function hardtrauma:core/player/first_join` | 手动补发一本《伤情手册》 |
 | `/scoreboard players set @s ht.addict 60` | 直接设成瘾值（测阈值：>40 反胃、>80 凋零） |
 | `/scoreboard players set @s ht.pain 60` | 直接设疼痛值（测剪刀失手与 HUD 读数，下一秒会被重算覆盖） |
-| /function hardtrauma:item/give_golden_berry | 给一颗金浆果（伤害吸收 + 成瘾 +80） |
-| `/function hardtrauma:item/give_hemostat` | 给一把止血钳（测夹持与移动解除） |
-| `/execute as <玩家> run function hardtrauma:player/off` | 冻结该玩家的伤情系统（数据保留，摘掉全部修饰器） |
-| `/execute as <玩家> run function hardtrauma:player/on` | 解冻并按现有伤情立刻复算 |
+| /function hardtrauma:action/item/give_golden_berry | 给一颗金浆果（伤害吸收 + 成瘾 +80） |
+| `/function hardtrauma:action/item/give_hemostat` | 给一把止血钳（测夹持与移动解除） |
+| `/execute as <玩家> run function hardtrauma:core/player/off` | 冻结该玩家的伤情系统（数据保留，摘掉全部修饰器） |
+| `/execute as <玩家> run function hardtrauma:core/player/on` | 解冻并按现有伤情立刻复算 |
 
 ## 文档
 

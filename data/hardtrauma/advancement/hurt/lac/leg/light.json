@@ -21,6 +21,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:hurt/lac/leg/light"
+    "function": "hardtrauma:event/hurt/lac/leg/light"
   }
 }

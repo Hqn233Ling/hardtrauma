@@ -16,6 +16,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:item/use_hemostat"
+    "function": "hardtrauma:action/item/use_hemostat"
   }
 }

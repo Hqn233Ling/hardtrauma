@@ -31,6 +31,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:global/infect/zombie"
+    "function": "hardtrauma:event/global/infect/zombie"
   }
 }

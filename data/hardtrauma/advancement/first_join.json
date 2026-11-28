@@ -5,6 +5,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:player/first_join"
+    "function": "hardtrauma:core/player/first_join"
   }
 }

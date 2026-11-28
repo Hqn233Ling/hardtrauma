@@ -21,6 +21,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:hurt/blunt/leg/medium"
+    "function": "hardtrauma:event/hurt/blunt/leg/medium"
   }
 }

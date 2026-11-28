@@ -47,7 +47,7 @@ node tools/check-item-sync.mjs
 
 ## 2. 卸载必须登记
 
-新增任何 `objective` / `tag` / `storage` / `team` / `bossbar`，必须同步登记到 `data/hardtrauma/function/unload.mcfunction`。
+新增任何 `objective` / `tag` / `storage` / `team` / `bossbar`，必须同步登记到 `data/hardtrauma/function/core/unload.mcfunction`。
 
 原因：实体标签无法通配匹配，只能逐个写出；漏登记就是永久残留。文件头已写有同样的提醒。
 
@@ -59,7 +59,7 @@ node tools/check-item-sync.mjs
 node tools/check-unload-coverage.mjs
 ```
 
-它扫描 `data/hardtrauma/function/` 下所有函数的创建点（`scoreboard objectives add`、`tag … add`、`execute store … storage`、`data merge/modify storage`、`team add`、`bossbar add`），与 `unload.mcfunction` 的清理点比对。`storage` 路径按前缀覆盖判断——删 `args` 视为覆盖 `args.hp`。
+它扫描 `data/hardtrauma/function/` 下所有函数的创建点（`scoreboard objectives add`、`tag … add`、`execute store … storage`、`data merge/modify storage`、`team add`、`bossbar add`），与 `core/unload.mcfunction` 的清理点比对。`storage` 路径按前缀覆盖判断——删 `args` 视为覆盖 `args.hp`。
 
 包外授予的标签（例如由管理员手动 `/tag` 加的 `ht.diag`）会列为「包内未创建」提示，不算失败。
 
@@ -75,11 +75,26 @@ node tools/check-unload-coverage.mjs
 
 ## 4. 例行检查
 
-改动数据包后跑这两条，均返回 0 才算通过：
+改动数据包后跑这三条，均返回 0 才算通过：
 
 ```bash
 node tools/check-item-sync.mjs        # 第 1 条：recipe 与 loot_table 副本一致
 node tools/check-unload-coverage.mjs  # 第 2 条：unload 清理覆盖所有创建点
+node tools/check-layers.mjs           # 分层契约（见第 5 条）
+node tools/check-balance.mjs          # 数值配置引用完整（见第 5 条）
 ```
 
-两者只做静态扫描，不能替代进游戏实测。
+三者只做静态扫描，不能替代进游戏实测。
+
+---
+
+## 5. 新文件必须落在对应层
+
+`data/hardtrauma/function/` 下只有五个目录：`core/` `event/` `state/` `action/` `view/`，职责与依赖方向见 [`architecture.md`](architecture.md)。加之前的判断顺序：
+
+1. 由**外部事件**触发（进度、道具使用）→ `event/` 或 `action/`；
+2. 是**状态或派生**（读写分数/标签、每秒演化）→ `state/`；
+3. 是**每刻/每秒骨架、对账、生命周期** → `core/`；
+4. **只读并显示** → `view/`。
+
+`node tools/check-layers.mjs --selftest` 会同时验规则本身的正反样例；改规则必须先跑它。

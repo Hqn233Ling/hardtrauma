@@ -10,6 +10,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:item/drink_milk"
+    "function": "hardtrauma:action/item/drink_milk"
   }
 }

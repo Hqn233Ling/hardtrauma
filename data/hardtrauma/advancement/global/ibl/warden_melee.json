@@ -22,6 +22,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:global/ibl/warden_melee"
+    "function": "hardtrauma:event/global/ibl/warden_melee"
   }
 }

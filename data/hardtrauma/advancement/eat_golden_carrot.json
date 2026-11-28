@@ -10,6 +10,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:item/eat_golden_carrot"
+    "function": "hardtrauma:action/item/eat_golden_carrot"
   }
 }

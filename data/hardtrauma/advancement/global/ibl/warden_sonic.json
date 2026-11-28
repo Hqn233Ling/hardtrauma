@@ -17,6 +17,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:global/ibl/warden_sonic"
+    "function": "hardtrauma:event/global/ibl/warden_sonic"
   }
 }

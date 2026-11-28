@@ -21,6 +21,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:hurt/blunt/full/light"
+    "function": "hardtrauma:event/hurt/blunt/full/light"
   }
 }

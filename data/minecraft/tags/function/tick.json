@@ -1,6 +1,6 @@
 {
     "values": [
-        "hardtrauma:tick"
+        "hardtrauma:core/tick"
     ],
     "replace": false
 }

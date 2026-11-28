@@ -1,6 +1,6 @@
 {
     "values": [
-        "hardtrauma:load"
+        "hardtrauma:core/load"
     ],
     "replace": false
 }

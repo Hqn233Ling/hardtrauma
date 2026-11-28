@@ -1,0 +1,126 @@
+// 数值配置引用审查（core/config 是记分板数值的唯一来源）
+// 契约见 doc/architecture.md §七。五条规则：
+//   B1 逻辑层引用的 `#名字 ht.cfg` 必须在 core/config 里有定义
+//   B2 core/config 里定义的每个名字都必须被引用（防死配置）
+//   B3 除 core/config 外，任何函数不得对 ht.cfg 赋值（唯一写入口）
+//   B4 宏参数里传的 holder（amt:"#g.*"）也必须已定义
+//   B5 不得把比较运算写进 matches（`matches >=` 是非法语法，本轮真踩过）
+//
+// 用法：
+//   node tools/check-balance.mjs            检查
+//   node tools/check-balance.mjs --selftest 先跑内置正反样例，再检查
+// 退出码 0 = 通过，1 = 有违规（或自测失败）。
+
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const FN_DIR = join(ROOT, 'data', 'hardtrauma', 'function');
+const CONFIG = join(FN_DIR, 'core', 'config.mcfunction');
+
+const REF = /#([A-Za-z0-9_.]+) ht\.cfg/g;
+const DEF = /^scoreboard players set #([A-Za-z0-9_.]+) ht\.cfg -?\d+$/;
+const WRITE = /scoreboard players (set|add|remove|operation) #([A-Za-z0-9_.]+) ht\.cfg/;
+const MACRO_ARG = /amt:"#([A-Za-z0-9_.]+)"/g;
+const BAD_MATCHES = /\bmatches\s*(>=|<=|>|<)/;
+
+export function audit(defs, refs, writers, macroArgs, badLines = []) {
+  const problems = [];
+  for (const [holder, where] of refs) {
+    if (!defs.has(holder)) problems.push(`[B1 未定义] #${holder} 被 ${where} 引用，但 core/config 没有定义`);
+  }
+  const used = new Set([...refs.map(([h]) => h), ...macroArgs.map(([h]) => h)]);
+  for (const holder of defs) {
+    if (!used.has(holder)) problems.push(`[B2 死配置] core/config 定义了 #${holder}，但没有任何逻辑引用它`);
+  }
+  for (const [holder, where] of writers) {
+    problems.push(`[B3 多处写配置] ${where} 改写了 #${holder}（只有 core/config 可以写 ht.cfg）`);
+  }
+  for (const [holder, where] of macroArgs) {
+    if (!defs.has(holder)) problems.push(`[B4 宏参数未定义] ${where} 传入 #${holder}，但 core/config 没有定义`);
+  }
+  for (const [line, where] of badLines) {
+    // 再判一次：selfTest 直接喂样例，collect 那边已过滤，这里不能盲信
+    if (BAD_MATCHES.test(line)) problems.push(`[B5 matches 语法] ${where}: ${line}`);
+  }
+  return problems;
+}
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (p.endsWith('.mcfunction')) out.push(p);
+  }
+  return out;
+}
+
+function collect() {
+  const defs = new Set();
+  for (const line of readFileSync(CONFIG, 'utf8').split('\n')) {
+    const m = line.trim().match(DEF);
+    if (m) defs.add(m[1]);
+  }
+  const refs = [];
+  const writers = [];
+  const macroArgs = [];
+  const badLines = [];
+  for (const file of walk(FN_DIR)) {
+    if (file === CONFIG) continue;
+    const rel = relative(FN_DIR, file).split(sep).join('/');
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      for (const m of t.matchAll(REF)) refs.push([m[1], rel]);
+      const w = t.match(WRITE);
+      if (w) writers.push([w[2], rel]);
+      for (const m of t.matchAll(MACRO_ARG)) macroArgs.push([m[1], rel]);
+      if (BAD_MATCHES.test(t)) badLines.push([t, rel]);
+    }
+  }
+  return { defs, refs, writers, macroArgs, badLines };
+}
+
+function selftest() {
+  const base = new Set(['a']);
+  const cases = [
+    { defs: base, refs: [['a', 'x']], expect: 0 },                                        // 正常
+    { defs: base, refs: [['missing', 'x'], ['a', 'x']], expect: 1, want: 'B1' },           // 引用未定义
+    { defs: base, refs: [['a', 'x']], writers: [['a', 'y']], expect: 1, want: 'B3' },      // 别处写配置
+    { defs: new Set(['a', 'unused']), refs: [['a', 'x']], expect: 1, want: 'B2' },         // 死配置
+    { defs: base, refs: [['a', 'x']], macroArgs: [['nope', 'z']], expect: 1, want: 'B4' }, // 宏传参未定义
+    { defs: base, refs: [['a', 'x']], macroArgs: [['a', 'z']], expect: 0 },               // 宏传参已定义
+    { defs: base, refs: [['a', 'x']], badLines: [['execute if score @s x matches >= #y ht.cfg', 'f']], expect: 1, want: 'B5' },
+    { defs: base, refs: [['a', 'x']], badLines: [['execute if score @s x matches 1..3 run say ok', 'f']], expect: 0 },
+  ];
+  let failed = 0;
+  for (const c of cases) {
+    const got = audit(c.defs, c.refs, c.writers ?? [], c.macroArgs ?? [], c.badLines ?? []);
+    if (got.length !== c.expect) {
+      failed++;
+      console.log(`  ✗ 自测: 期望 ${c.expect} 条，得到 ${JSON.stringify(got)}`);
+    } else if (c.want && !got.some((p) => p.includes('[' + c.want))) {
+      failed++;
+      console.log(`  ✗ 自测: 期望命中 ${c.want}，实际 ${JSON.stringify(got)}`);
+    }
+  }
+  console.log(failed === 0 ? `自测通过（${cases.length} 条样例）` : `自测失败 ${failed} 条`);
+  return failed === 0;
+}
+
+if (process.argv.includes('--selftest') && !selftest()) process.exit(1);
+
+const { defs, refs, writers, macroArgs, badLines } = collect();
+const problems = audit(defs, refs, writers, macroArgs, badLines);
+console.log(
+  `配置项 ${defs.size} 个，引用 ${refs.length} 处，宏传参 ${macroArgs.length} 处，非法 matches ${badLines.length} 处`,
+);
+if (problems.length === 0) {
+  console.log('OK - 数值配置引用完整');
+  process.exit(0);
+}
+for (const p of problems) console.log('  ' + p);
+console.log(`问题 ${problems.length} 项`);
+process.exit(1);

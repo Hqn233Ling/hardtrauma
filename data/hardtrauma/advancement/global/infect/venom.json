@@ -26,6 +26,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:global/infect/venom"
+    "function": "hardtrauma:event/global/infect/venom"
   }
 }

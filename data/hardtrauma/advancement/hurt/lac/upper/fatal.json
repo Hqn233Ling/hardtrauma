@@ -20,6 +20,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:hurt/lac/upper/fatal"
+    "function": "hardtrauma:event/hurt/lac/upper/fatal"
   }
 }

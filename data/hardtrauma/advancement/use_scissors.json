@@ -16,6 +16,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:item/use_scissors"
+    "function": "hardtrauma:action/item/use_scissors"
   }
 }

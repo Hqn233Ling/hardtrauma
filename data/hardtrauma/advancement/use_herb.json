@@ -16,6 +16,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:item/use_herb"
+    "function": "hardtrauma:action/item/use_herb"
   }
 }

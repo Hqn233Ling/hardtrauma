@@ -20,6 +20,6 @@
     }
   },
   "rewards": {
-    "function": "hardtrauma:global/ibl/explosion"
+    "function": "hardtrauma:event/global/ibl/explosion"
   }
 }
