@@ -92,20 +92,19 @@ tools/                               物品同步、卸载覆盖、分层规则�
 | `/execute as <玩家> run function hardtrauma:core/player/off` | 冻结该玩家的伤情系统（数据保留，摘掉全部修饰器） |
 | `/execute as <玩家> run function hardtrauma:core/player/on` | 解冻并按现有伤情立刻复算 |
 
-## 插件 PackShelf（Paper 26.3，作者 Hqn）
+## 配套插件（另一个仓库）
 
-`plugin/` 是数据包管理插件：**内置本数据包**，并支持从 GitHub 抓取第三方数据包。
+数据包本身**不需要插件**：直接放进存档的 `datapacks/` 就能用。
 
-- 启动时把 `pack.mcmeta` + `data/` 释放到 `<存档>/datapacks/hardtrauma`，按版本号决定是否重写；
-- 命令一律 `/packshelf`（别名 `/ps`）：`status`、`bundled reload`、`pack list|fetch|enable|remove`、`update`；
-- 会改动世界的命令**只接受控制台 / RCON**；抓取与启用是**两步**，`fetch` 不碰世界；
-- 只接受 `https://github.com/<owner>/<repo>` 仓库根链接，抓取时按 `pack.mcmeta` 定位包根、只保留
-  `pack.mcmeta` + `data/**` 重新打包；
-- 含 `dialog` / `enchantment` 等注册表的包在 `/reload` 后不生效，`enable` 会明确要求**完整重启**（本包就是这样）；
-- 插件自身更新走 GitHub Releases（`update.mode: notify|download|swap`）。
+如果想让服务端「自动抓取/更新数据包」，用配套插件 **PackShelf**（Paper 26.3，作者 Hqn）：
+独立仓库 `Hqn233Ling/packshelf`。它**不内置本数据包**，安装方式是
 
-构建、命令细节、状态文件与已知限制见 [`plugin/README.md`](plugin/README.md)；
-CI 在 `.github/workflows/build.yml`，打 `v*` tag 会自动发布插件 jar 与数据包 zip。
+```
+/packshelf pack fetch https://github.com/Hqn233Ling/hardtrauma --as hardtrauma
+/packshelf pack enable hardtrauma      # 第二步才写入世界
+```
+
+注意：本包含 `dialog` 等注册表，安装/更新后**必须完整重启**服务端（`/reload` 不会让它们生效）。
 
 ## 文档
 

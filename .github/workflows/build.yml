@@ -1,59 +1,37 @@
-name: 构建插件与数据包
+name: 校验数据包
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: 配置 JDK 25
-        uses: actions/setup-java@v4
+      - uses: actions/setup-node@v4
         with:
-          distribution: temurin
-          java-version: '25'
+          node-version: '22'
 
-      - name: 配置 Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: JSON 语法
+        run: |
+          node -e "
+          const fs=require('fs'),p=require('path');let n=0,bad=0;
+          (function w(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const fp=p.join(d,f.name);
+            if(f.isDirectory())w(fp);else if(f.name.endsWith('.json')){n++;try{JSON.parse(fs.readFileSync(fp,'utf8'))}catch(e){bad++;console.log('FAIL',fp,e.message)}}}})('data');
+          console.log('JSON 文件', n, '失败', bad); process.exit(bad?1:0);"
 
-      - name: 构建（PackShelf + 内置 hardtrauma 数据包）
-        working-directory: plugin
-        run: gradle build --no-daemon --console=plain
+      - name: 物品副本一致
+        run: node tools/check-item-sync.mjs
 
-      - name: 上传构建产物
-        uses: actions/upload-artifact@v4
-        with:
-          name: packshelf-artifacts
-          path: |
-            plugin/build/libs/*.jar
-            plugin/build/dist/*.zip
-          if-no-files-found: error
+      - name: 卸载登记覆盖
+        run: node tools/check-unload-coverage.mjs
 
-  release:
-    # 只有打 tag（如 v0.1.0）时才发 release：插件靠它做自动更新
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: packshelf-artifacts
-          path: dist
+      - name: 分层契约
+        run: node tools/check-layers.mjs --selftest
 
-      - name: 发布到 GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/**/*.jar
-            dist/**/*.zip
-          generate_release_notes: true
-          draft: false
+      - name: 数值配置引用
+        run: node tools/check-balance.mjs --selftest
