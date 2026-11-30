@@ -55,4 +55,7 @@ execute if entity @s[tag=ht.splint.al,tag=!ht.frac.al] run tellraw @s [{"text":"
 execute if entity @s[tag=ht.frac.ar,tag=!ht.splint.ar] run tellraw @s [{"text":"右臂 骨折（未固定）","color":"red"}]
 execute if entity @s[tag=ht.frac.ar,tag=ht.splint.ar] run tellraw @s [{"text":"右臂 骨折（已固定 ","color":"yellow"},{"score":{"name":"@s","objective":"ht.ar.frac"},"color":"white"},{"text":" / 120 秒）","color":"yellow"}]
 execute if entity @s[tag=ht.splint.ar,tag=!ht.frac.ar] run tellraw @s [{"text":"右臂 夹板（无骨折）","color":"aqua"}]
+execute if score @s ht.fb.period matches 1.. run tellraw @s [{"text":"心跳 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.fb.period"},"color":"gray"},{"text":" tick/拍（越短越急）","color":"dark_gray"}]
+execute if score @s ht.fb.period matches ..0 run tellraw @s [{"text":"心跳 平稳","color":"dark_gray"}]
+
 execute unless entity @s[tag=ht.frac.ll] unless entity @s[tag=ht.splint.ll] unless entity @s[tag=ht.frac.lr] unless entity @s[tag=ht.splint.lr] unless entity @s[tag=ht.frac.al] unless entity @s[tag=ht.splint.al] unless entity @s[tag=ht.frac.ar] unless entity @s[tag=ht.splint.ar] run tellraw @s [{"text":"四肢无骨折与夹板","color":"gray"}]

@@ -44,6 +44,11 @@
                     "italic": false
                   },
                   {
+                    "text": "额外：伤害吸收 II 300 秒（有吸收时不受钝器伤减益）",
+                    "color": "blue",
+                    "italic": false
+                  },
+                  {
                     "text": "不治任何伤口；可以连续使用，但成瘾会累积",
                     "color": "dark_gray",
                     "italic": false

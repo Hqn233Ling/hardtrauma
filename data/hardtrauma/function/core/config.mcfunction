@@ -193,3 +193,43 @@ scoreboard players set #g.inf.venom ht.cfg 3
 scoreboard players set #g.ibl.sonic ht.cfg 20
 scoreboard players set #g.ibl.melee ht.cfg 8
 scoreboard players set #g.ibl.explosion ht.cfg 8
+
+## ── 自言自语 ──
+## 每秒掷点概率（%）：常规 / 濒死与戒断 / 好转
+scoreboard players set #voice.chance ht.cfg 6
+scoreboard players set #voice.chance.urgent ht.cfg 25
+scoreboard players set #voice.chance.recover ht.cfg 100
+## 两句之间最短间隔（秒）
+scoreboard players set #voice.cd ht.cfg 75
+## 触发阈值：失血速率 / 内出血或感染 / 疼痛 / 戒断（≤）/ 生命（≤）
+scoreboard players set #voice.bleed ht.cfg 6
+scoreboard players set #voice.body ht.cfg 40
+scoreboard players set #voice.pain ht.cfg 60
+scoreboard players set #voice.withdraw ht.cfg -20
+scoreboard players set #voice.hp ht.cfg 6
+## 「病着」判据：失血 + 内出血 + 感染 的合计 ≥ 这个值
+scoreboard players set #voice.sick ht.cfg 12
+
+## ── 逐字显示（actionbar 打字机）──
+## 每多少 tick 出一个字：4 = 每秒 5 字（实机确认的节奏），2 = 每秒 10 字
+scoreboard players set #tw.speed ht.cfg 4
+
+## ── 听觉反馈：心跳与呼吸 ──
+## 档位阈值：失血速率合计（三段）、体内总量（ibl+inf，两段）、疼痛、生命值（两段）、成瘾戒断（≤ 该值为一档）
+scoreboard players set #fb.bleed.h1 ht.cfg 1
+scoreboard players set #fb.bleed.h2 ht.cfg 8
+scoreboard players set #fb.bleed.h3 ht.cfg 14
+scoreboard players set #fb.body.h1 ht.cfg 30
+scoreboard players set #fb.body.h2 ht.cfg 80
+scoreboard players set #fb.pain.h ht.cfg 60
+scoreboard players set #fb.hp.h1 ht.cfg 6
+scoreboard players set #fb.hp.h2 ht.cfg 3
+scoreboard players set #fb.withdraw.h ht.cfg -20
+## 心跳周期（tick）：40 = 2 秒、24 = 1.2 秒、16 = 0.8 秒、10 = 0.5 秒、8 = 0.4 秒
+scoreboard players set #fb.beat.p1 ht.cfg 40
+scoreboard players set #fb.beat.p2 ht.cfg 24
+scoreboard players set #fb.beat.p3 ht.cfg 16
+scoreboard players set #fb.beat.p4 ht.cfg 10
+scoreboard players set #fb.beat.p5 ht.cfg 8
+## 呼吸间隔（tick）：60 = 3 秒一次
+scoreboard players set #fb.breath.period ht.cfg 60

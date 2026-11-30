@@ -58,6 +58,9 @@ scoreboard objectives remove ht.diag.cd
 scoreboard objectives remove ht.addict
 scoreboard objectives remove ht.pain
 scoreboard objectives remove ht.pain.relief
+scoreboard objectives remove ht.fb.period
+scoreboard objectives remove ht.cd.voice
+scoreboard objectives remove ht.voice.sick
 scoreboard objectives remove ht.bandage.pick
 scoreboard objectives remove ht.scissors.pick
 scoreboard objectives remove ht.scissors.cut
@@ -134,6 +137,18 @@ execute as @a run attribute @s minecraft:max_health base reset
 tag @e remove ht.internal
 tag @e remove ht.diag
 tag @e remove ht.pain.fail
+tag @a remove ht.fb.pulse
+tag @a remove ht.fb.breathe
+tag @e remove ht.loosen
+tag @a remove ht.tw.show
+## 逐字显示器的 storage（重载后从空开始，避免残留半句台词）
+data remove storage hardtrauma:type text
+data remove storage hardtrauma:type pending
+## 台词库与挑选时的宏参数
+data remove storage hardtrauma:voice lib
+data remove storage hardtrauma:voice arg
+data remove storage hardtrauma:type n
+data remove storage hardtrauma:type shown
 
 ## ---- 止血钳夹持标签（部位标签 + 汇总标签）----
 tag @e remove ht.hemo

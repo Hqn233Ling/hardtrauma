@@ -98,6 +98,15 @@ scoreboard players add @a ht.addict 0
 ## 越高越容易让需要动手的操作失手（pain/check），目前用于手术剪刀
 ## 没有分数时会一条分支都不匹配，所以下面顺手给在线玩家建出 0 分
 scoreboard objectives add ht.pain dummy
+## ht.fb.period：心跳周期（tick），由 state/fb/severity 每秒按档位写；属于反馈节流，不是健康读数
+scoreboard objectives add ht.fb.period dummy
+## ht.cd.voice：自言自语冷却（秒）；ht.voice.sick：病着标记（用于「好转」那一句）
+scoreboard objectives add ht.cd.voice dummy
+scoreboard objectives add ht.voice.sick dummy
+
+## 台词库：由 core/voice/library 初始化（改台词只改那个文件）
+function hardtrauma:core/voice/library
+
 ## ht.pain.relief：药物带来的疼痛修正（正值减痛、负值加痛），每秒向 0 衰减
 scoreboard objectives add ht.pain.relief dummy
 scoreboard players add @a ht.pain 0

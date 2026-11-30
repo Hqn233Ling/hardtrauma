@@ -99,6 +99,14 @@ tag @s remove ht.tq.ar
 tag @s remove ht.tq.ll
 tag @s remove ht.tq.lr
 
+## 听觉反馈残留：周期与两个标签都清掉，复活后从静音开始
+scoreboard players set @s ht.fb.period 0
+tag @s remove ht.fb.pulse
+tag @s remove ht.fb.breathe
+tag @s remove ht.tw.show
+scoreboard players set @s ht.cd.voice 0
+scoreboard players set @s ht.voice.sick 0
+
 ## 药物残留：疼痛减免归零（否则复活后还带着上一局的止痛）
 scoreboard players set @s ht.pain.relief 0
 scoreboard players set @s ht.antiseptic.pick 0

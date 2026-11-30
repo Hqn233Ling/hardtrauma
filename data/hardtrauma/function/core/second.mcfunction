@@ -49,6 +49,9 @@ execute as @a[tag=hqn.active] run scoreboard players set @s ht.chain 0
 ## 总开关：没带 hqn.active 的玩家摘掉全部属性修饰器（关掉只跑一次，缓存 −1 作标记）
 execute as @a[tag=!hqn.active,tag=!hqn.stop] run function hardtrauma:core/player/off
 
+## 自言自语冷却递减
+execute as @a[scores={ht.cd.voice=1..}] run scoreboard players operation @s ht.cd.voice -= #cd.step ht.cfg
+
 ## 诊断道具冷却递减
 execute as @a[scores={ht.diag.cd=1..}] run scoreboard players operation @s ht.diag.cd -= #cd.step ht.cfg
 
@@ -57,6 +60,12 @@ execute as @a[scores={ht.hemostat.cd=1..}] run scoreboard players operation @s h
 
 ## 手术剪刀右键冷却递减
 execute as @a[scores={ht.scissors.cd=1..}] run scoreboard players operation @s ht.scissors.cd -= #cd.step ht.cfg
+
+## 自言自语：按状态挑一句，掷点命中才说（打字机负责显示）
+execute as @a run function hardtrauma:state/voice/tick
+
+## 听觉反馈：把这一秒的伤情合成档位，决定心跳周期与呼吸（不写持久读数）
+execute as @a run function hardtrauma:state/fb/severity
 
 ## 自然生成：流浪商人出现时替换成随军药剂师（附近 64 格无药剂师才换）
 function hardtrauma:core/villager/trader_watch

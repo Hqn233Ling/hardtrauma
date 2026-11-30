@@ -162,3 +162,32 @@ summon minecraft:villager ~ ~ ~ {CustomName:'{"text":"随军药剂师","color":"
 
 套引号不会报错，但会变成「字符串形式的 JSON」，颜色之类全部失效、还容易在引号里二次转义出错。
 同理，物品侧的 `minecraft:item_name` / `minecraft:custom_name` 在组件语法里也是直接写复合标签（`{text:"…",color:"gold"}`），不要写成字符串。
+
+## 9. 逐字显示工具（actionbar 打字机）
+
+给「自言自语」这类文字表现用的前置件：传一段**纯文本**，在 actionbar 上逐字弹出。
+
+```mcfunction
+data modify storage hardtrauma:type pending set value "左臂：包扎被扯松了。"
+execute as @s run function hardtrauma:state/typewriter/start
+```
+
+之后 `core/tick` 会自动按 `#tw.speed`（默认 4 tick/字，约每秒 5 字）推进，
+结束自动收尾；收到一半被新台词顶掉、或玩家退出，`unload` 会清掉 storage。
+
+实现要点：
+
+- 切片用 `data modify … set string <源> <路径> 0 <n>`，**按字符**（不是字节）切，中文安全；
+- `n` 由 `#tw.n` 计数，通过 `execute store result storage … n int 1` 写进 storage 供宏 `$(n)` 使用；
+- **越界会报错**（success = 0），这就是「文本结束」的判据，不需要单独算长度；
+- ⚠️ 每步必须先 `data remove storage … shown`：`data modify` 只在**值真的改变**时才算 success，
+  否则文本里出现重复字（「啊啊啊」）时第二次切片值没变，会被误判成结束；
+- ⚠️ 推进必须门控在「有人正在说话」上（`if entity @a[tag=ht.tw.show]`），
+  否则打字机在没有接收者时也会空转，外部手动调用会看到 `#tw.n` 每次跳 2；
+- **作用域与防串台**：同一时间只播一段。`start` 里先判归属 ——
+  正在播别人的台词就整句丢弃（**pending 不提交，text 不会被覆盖**），正在播自己的才替换。
+  这也是「必须先写 pending、由 start 提交」的原因：若调用方直接写 text，被拒的那句话已经把
+  正在播的人的台词换掉了，等于串台。
+
+文件：`state/typewriter/{start,step,slice,finish}.mcfunction`（放在 `state` 层而不是 `view`，
+因为它要写分数、标签与 storage，`view` 层按 L1 只读）。

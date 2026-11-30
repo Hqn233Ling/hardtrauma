@@ -10,6 +10,12 @@
 //      （止血钳的移动解除就栽在这里，写错后整条判定静默失效）
 //   B8 `if score X obj < 数值>` 是非法语法（比较必须两边都是分数），要用 `matches ..-1` / `matches 1..`
 //      写错同样会让「整个函数加载失败」
+//   B9 松动/扯松的播报必须由「本次真的掷中」触发：
+//      `if score #roll <= 阈值 unless entity @s[tag=ht.splint.*]` 在没有绑夹板时也成立（#roll 停在 0），
+//      于是空手挨打也会报「夹板被震松」。改用临时标记 ht.loosen 传递这一掷的结果。
+//   B10 调度器（core/tick、core/second）里 `execute as @a … run function` 若漏了 `at @s`，
+//      被调函数里的 `~ ~ ~` 会落在「调用者的位置」（服务器坐标 / 世界原点），
+//      于是 playsound、particle 都在原点播放 —— 玩家自己的心跳自然听不见。
 //      （批量改写时真踩过：整行被拼成 `operation scoreboard players remove @s …`，服务端加载直接失败）
 //
 // 用法：
@@ -17,7 +23,7 @@
 //   node tools/check-balance.mjs --selftest 先跑内置正反样例，再检查
 // 退出码 0 = 通过，1 = 有违规（或自测失败）。
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,6 +39,7 @@ const MACRO_ARG = /amt:"#([A-Za-z0-9_.]+)"/g;
 const BAD_MATCHES = /\bmatches\s*(>=|<=|>|<)/;
 // operation 的目标必须立刻出现（@ 选择器或 # 假玩家），否则就是把命令拼坏了
 const BAD_LITERAL_COMPARE = /execute (?:if|unless) score \S+ \S+ (?:<|>|<=|>=) -?\d+/;
+const BAD_LOOSEN = /if score #roll ht\.const <= #p\.loosen ht\.cfg unless entity @s\[tag=ht\.(?:stop|splint)\./;
 
 const BAD_INVERTED = /unless score (\S+) (\S+) >= \S+ \S+ unless score \1 \2 <= \S+/;
 
@@ -61,6 +68,7 @@ export function audit(defs, refs, writers, macroArgs, badLines = [], syntaxLines
   for (const [line, where] of syntaxLines) {
     if (BAD_INVERTED.test(line)) problems.push(`[B7 区间判断反了] ${where}: ${line}（应拆成 if < 下界 / if > 上界 两条）`);
     if (BAD_LITERAL_COMPARE.test(line)) problems.push(`[B8 分数比较跟了字面量] ${where}: ${line}（改用 matches ..-1 / matches 1..）`);
+    if (BAD_LOOSEN.test(line)) problems.push(`[B9 松动提示缺少前置] ${where}: ${line}（没绑着也会播报；改用 ht.loosen 临时标记）`);
     if (BAD_OPERATION.test(line)) problems.push(`[B6 operation 目标] ${where}: ${line}`);
     else if ((line.match(DOUBLE_SCOREBOARD) ?? []).length > 1) problems.push(`[B6 重复命令] ${where}: ${line}`);
   }
@@ -98,7 +106,7 @@ function collect() {
       if (w) writers.push([w[2], rel]);
       for (const m of t.matchAll(MACRO_ARG)) macroArgs.push([m[1], rel]);
       if (BAD_MATCHES.test(t)) badLines.push([t, rel]);
-      if (BAD_OPERATION.test(t) || BAD_INVERTED.test(t) || BAD_LITERAL_COMPARE.test(t) || (t.match(DOUBLE_SCOREBOARD) ?? []).length > 1) {
+      if (BAD_OPERATION.test(t) || BAD_INVERTED.test(t) || BAD_LITERAL_COMPARE.test(t) || BAD_LOOSEN.test(t) || (t.match(DOUBLE_SCOREBOARD) ?? []).length > 1) {
         syntaxLines.push([t, rel]);
       }
     }
@@ -126,6 +134,10 @@ function selftest() {
     { defs: base, refs: [['a', 'x']], syntaxLines: [['execute if score @s ht.pain matches ..-1 run function f', 'f']], expect: 0 },
     { defs: base, refs: [['a', 'x']], syntaxLines: [['execute if score @s ht.pain >= #cap ht.cfg run function f', 'f']], expect: 0 },
 
+    // B9 正反例：掷点 + unless 标签 的旧写法必须报，临时标记写法不报
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['execute if score #roll ht.const <= #p.loosen ht.cfg unless entity @s[tag=ht.splint.al] run tellraw @s [{"text":"x"}]', 'f']], expect: 1, want: 'B9' },
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['execute if entity @s[tag=ht.loosen] run tellraw @s [{"text":"x"}]', 'f']], expect: 0 },
+
     // B6 正反例
     { defs: base, refs: [['a', 'x']], syntaxLines: [['scoreboard players operation @s ht.x -= #a ht.cfg', 'f']], expect: 0 },
     { defs: base, refs: [['a', 'x']], syntaxLines: [['scoreboard players operation #tmp ht.const -= #a ht.cfg', 'f']], expect: 0 },
@@ -147,10 +159,33 @@ function selftest() {
   return failed === 0;
 }
 
+// B10：调度器里 as 但没 at 的调用，且被调函数用 ~ 定位
+function checkSchedulerPos() {
+  const problems = [];
+  for (const id of ['core/tick', 'core/second']) {
+    const file = join(ROOT, "data", "hardtrauma", "function", id + ".mcfunction");
+    if (!existsSync(file)) continue;
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const code = line.split('##')[0].trim();
+      if (!code.startsWith('execute as')) continue;
+      if (code.includes(' at @s')) continue;
+      const m = code.match(/run function (hardtrauma:\S+)/);
+      if (!m) continue;
+      const callee = join(ROOT, "data", "hardtrauma", "function", m[1].replace('hardtrauma:', '') + ".mcfunction");
+      if (!existsSync(callee)) continue;
+      const body = readFileSync(callee, 'utf8');
+      if (/(playsound|particle)\b/.test(body) && /~ ~ ~/.test(body)) {
+        problems.push(`[B10 位置未传递] ${id}: ${code}（被调函数用 ~ 定位，缺 at @s → 声音/粒子落在调用者坐标）`);
+      }
+    }
+  }
+  return problems;
+}
+
 if (process.argv.includes('--selftest') && !selftest()) process.exit(1);
 
 const { defs, refs, writers, macroArgs, badLines, syntaxLines } = collect();
-const problems = audit(defs, refs, writers, macroArgs, badLines, syntaxLines);
+const problems = [...audit(defs, refs, writers, macroArgs, badLines, syntaxLines), ...checkSchedulerPos()];
 console.log(
   `配置项 ${defs.size} 个，引用 ${refs.length} 处，宏传参 ${macroArgs.length} 处，`
   + `非法 matches ${badLines.length} 处，命令形态可疑 ${syntaxLines.length} 处`,
