@@ -11,4 +11,6 @@ execute if entity @s[tag=ht.splint.ar] store result score #roll ht.const run ran
 execute if entity @s[tag=ht.splint.ar] if score #roll ht.const <= #p.loosen ht.cfg run tag @s add ht.loosen
 execute if entity @s[tag=ht.loosen] run tag @s remove ht.splint.ar
 execute if entity @s[tag=ht.loosen] run tellraw @s [{"text":"[夹板]","color":"gold"},{"text":" 右臂：夹板被钝器伤震松，骨折减益回来、愈合计时暂停","color":"red"}]
+execute if entity @s[tag=ht.loosen] run playsound minecraft:block.wood.break player @s ~ ~ ~ 0.5 1.1
 tag @s remove ht.loosen
+

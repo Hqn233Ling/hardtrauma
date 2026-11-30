@@ -16,3 +16,5 @@ tag @s remove ht.hemo
 function hardtrauma:state/bleed/derive
 
 tellraw @s [{"text":"[止血钳]","color":"red"},{"text":" 夹持解除","color":"gray"}]
+
+playsound minecraft:block.metal.break player @s ~ ~ ~ 0.4 0.9

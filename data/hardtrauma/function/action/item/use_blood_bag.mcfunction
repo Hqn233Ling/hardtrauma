@@ -12,3 +12,5 @@ execute unless entity @s[tag=hqn.active] run return fail
 function hardtrauma:state/drug/blood_bag
 
 tellraw @s [{"text":"[血袋]","color":"dark_red"},{"text":" 输血完成：回 4 颗心（溢出时会反胃）","color":"gray"}]
+
+playsound minecraft:item.bottle.fill player @s ~ ~ ~ 0.6 1.0

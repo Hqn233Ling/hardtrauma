@@ -16,3 +16,5 @@ scoreboard players operation @s ht.diag.cd = #cd.diag ht.cfg
 
 ## 权限
 function hardtrauma:view/debug/report
+
+playsound minecraft:item.book.page_turn player @s ~ ~ ~ 0.8 1.0

@@ -4,7 +4,7 @@
 ## 撕裂伤封顶 100，内出血不会变负；包扎中的部位照旧被 ht.stop 压制，不会因为这一刀突然飙血。
 
 function hardtrauma:state/pain/check
-execute if entity @s[tag=ht.pain.fail] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 手抖，头这一刀没切成（失败率 ","color":"gray"},{"score":{"name":"#pain.need","objective":"ht.const"},"color":"white"},{"text":"%）；可以再试","color":"gray"}]
+execute if entity @s[tag=ht.pain.fail] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 手抖，头部这一刀没切成（失败率 ","color":"gray"},{"score":{"name":"#pain.need","objective":"ht.const"},"color":"white"},{"text":"%）；可以再试","color":"gray"}]
 
 scoreboard players operation @s ht.hd.lac += #cut.lac ht.cfg
 execute if score @s ht.hd.lac > #cap ht.cfg run scoreboard players operation @s ht.hd.lac = #cap ht.cfg
@@ -12,4 +12,6 @@ scoreboard players operation @s ht.hd.ibl -= #cut.ibl ht.cfg
 execute if score @s ht.hd.ibl matches ..0 run scoreboard players set @s ht.hd.ibl 0
 function hardtrauma:state/bleed/derive
 function hardtrauma:core/recalc/effect
-tellraw @s [{"text":"[手术剪刀]","color":"gold"},{"text":" 头：已切开引流，内出血清零，撕裂伤 +60","color":"gray"}]
+tellraw @s [{"text":"[手术剪刀]","color":"gold"},{"text":" 头部：已切开引流，内出血清零，撕裂伤 +60","color":"gray"}]
+
+playsound minecraft:entity.player.hurt player @s ~ ~ ~ 0.3 0.85

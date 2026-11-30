@@ -13,4 +13,4 @@ execute unless entity @s[tag=hqn.active] run return fail
 scoreboard players remove @s ht.addict 50
 execute if score @s ht.addict matches ..-101 run scoreboard players set @s ht.addict -100
 
-tellraw @s [{"text":"[牛奶]","color":"white"},{"text":" 成瘾 -50","color":"green"}]
+tellraw @s [{"text":"[牛奶]","color":"white"},{"text":" 成瘾 −50","color":"green"}]

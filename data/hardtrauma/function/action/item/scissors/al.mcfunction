@@ -20,3 +20,5 @@ function hardtrauma:core/recalc/bandage
 function hardtrauma:core/recalc/frac
 function hardtrauma:core/recalc/splint
 function hardtrauma:state/bleed/derive
+
+playsound minecraft:entity.sheep.shear player @s ~ ~ ~ 0.7 1.0

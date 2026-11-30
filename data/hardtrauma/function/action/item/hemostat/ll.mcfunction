@@ -11,3 +11,5 @@ tag @s remove ht.tq.ll
 tag @s add ht.hemo.ll
 function hardtrauma:state/bleed/derive
 tellraw @s [{"text":"[止血钳]","color":"gold"},{"text":" 左腿：已夹住","color":"gray"}]
+
+playsound minecraft:block.metal.place player @s ~ ~ ~ 0.5 1.4

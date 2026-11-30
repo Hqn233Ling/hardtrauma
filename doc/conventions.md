@@ -191,3 +191,36 @@ execute as @s run function hardtrauma:state/typewriter/start
 
 文件：`state/typewriter/{start,step,slice,finish}.mcfunction`（放在 `state` 层而不是 `view`，
 因为它要写分数、标签与 storage，`view` 层按 L1 只读）。
+
+---
+
+## 10. 音效与反馈约定
+
+反馈分三层，**不要只写文字**：动作有声音、状态有感官、危险有语言。
+
+| 层 | 手段 | 约定 |
+| --- | --- | --- |
+| 动作反馈 | `playsound <id> player @s ~ ~ ~` | 只在动作**真的成功**时响（放在 `return fail` 之后或成功分支里）；音量 0.3–0.8，别盖过环境音 |
+| 状态反馈 | 心跳 / 呼吸（injury-system §9.5） | 只写给本人（`@s`），不用 actionbar 数字 |
+| 语言反馈 | 自言自语（injury-system §9.6） | 台词库在 `core/voice/library`，一句一行 |
+
+常用音效（均已在 26.3 `sound_event` 注册表核对）：
+
+| 场景 | 音效 |
+| --- | --- |
+| 包扎 | `block.wool.place` |
+| 夹板 | `block.wood.place` |
+| 止血钳 | `block.metal.place` |
+| 剪刀拆包扎 | `entity.sheep.shear` |
+| 剪刀切开引流 | `entity.player.hurt`（低音量、低音高） |
+| 止血带 / 解带 | `item.armor.equip_leather` |
+| 消毒剂 / 吗啡 | `item.bottle.empty` |
+| 血袋 / 抗生素 | `item.bottle.fill` |
+| 拆物资包 | `item.bundle.drop_contents` |
+| 诊断手册 | `item.book.page_turn` |
+| 骨折 | `block.bone_block.break` |
+| 愈合 | `block.amethyst_block.chime` |
+| 施治失败（手抖） | `block.vault.insert_item_fail` |
+| 松动 / 扯松 | `block.wool.break` / `block.wood.break`（**只在 `ht.loosen` 存在时响**） |
+
+文案约定：前缀用物品名（`[绷带]` 而不是 `[伤情]`）；负号统一 `−`（U+2212）；数量词统一「六处」「四颗心」；不要在提示里写死会变的数值（改了配置就会漂移），能不带数字就不带。

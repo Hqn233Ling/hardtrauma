@@ -38,11 +38,13 @@ execute if score @s ht.bleed matches ..0 run tellraw @s [{"text":"无活动性�
 execute if entity @s[tag=ht.hemo] run tellraw @s [{"text":"止血钳 ","color":"dark_red"},{"text":"夹持中（移动即解除）","color":"dark_gray"}]
 
 ## 疼痛值：全部位全伤型加权派生，越高越容易让需要动手的操作失手
-tellraw @s [{"text":"疼痛 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.pain"},"color":"white"},{"text":" / 100","color":"dark_gray"}]
+tellraw @s [{"text":"疼痛 ","color":"dark_gray"},{"score":{"name":"@s","objective":"ht.pain"},"color":"white"},{"text":" / 100（越高越容易手抖）","color":"dark_gray"}]
 
 ## 成瘾值：只有正值才有后果（>40 反胃、>80 凋零）
 execute if score @s ht.addict matches 1.. run tellraw @s [{"text":"成瘾 ","color":"dark_red"},{"score":{"name":"@s","objective":"ht.addict"},"color":"white"},{"text":" 依赖中","color":"gray"}]
-execute if score @s ht.addict matches ..0 run tellraw @s [{"text":"成瘾 ","color":"gray"},{"score":{"name":"@s","objective":"ht.addict"},"color":"white"}]
+execute if score @s ht.addict matches -100 run tellraw @s [{"text":"成瘾 干净","color":"green"}]
+execute if score @s ht.addict matches -99..-1 run tellraw @s [{"text":"成瘾 ","color":"yellow"},{"score":{"name":"@s","objective":"ht.addict"},"color":"white"},{"text":" 戒断中","color":"yellow"}]
+execute if score @s ht.addict matches 0 run tellraw @s [{"text":"成瘾 0","color":"gray"}]
 execute if entity @s[tag=ht.frac.ll,tag=!ht.splint.ll] run tellraw @s [{"text":"左腿 骨折（未固定）","color":"red"}]
 execute if entity @s[tag=ht.frac.ll,tag=ht.splint.ll] run tellraw @s [{"text":"左腿 骨折（已固定 ","color":"yellow"},{"score":{"name":"@s","objective":"ht.ll.frac"},"color":"white"},{"text":" / 120 秒）","color":"yellow"}]
 execute if entity @s[tag=ht.splint.ll,tag=!ht.frac.ll] run tellraw @s [{"text":"左腿 夹板（无骨折）","color":"aqua"}]

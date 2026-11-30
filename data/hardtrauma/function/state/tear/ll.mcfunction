@@ -12,4 +12,6 @@ execute if entity @s[tag=ht.stop.ll] store result score #roll ht.const run rando
 execute if entity @s[tag=ht.stop.ll] if score #roll ht.const <= #p.loosen ht.cfg run tag @s add ht.loosen
 execute if entity @s[tag=ht.loosen] run tag @s remove ht.stop.ll
 execute if entity @s[tag=ht.loosen] run tellraw @s [{"text":"[绷带]","color":"gold"},{"text":" 左腿：包扎被撕裂伤扯松，止血失效","color":"red"}]
+execute if entity @s[tag=ht.loosen] run playsound minecraft:block.wool.break player @s ~ ~ ~ 0.5 1.1
 tag @s remove ht.loosen
+

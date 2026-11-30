@@ -16,3 +16,5 @@ function hardtrauma:core/recalc/effect
 function hardtrauma:state/pain/recalc
 
 $tellraw @s [{"text":"[消毒剂]","color":"aqua"},{"text":" $(name)","color":"gray"},{"text":"：感染 −20，刺痛 +15","color":"gray"}]
+
+playsound minecraft:item.bottle.empty player @s ~ ~ ~ 0.6 1.2

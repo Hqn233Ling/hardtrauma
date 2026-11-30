@@ -16,3 +16,5 @@ execute if entity @s[tag=ht.stop.hd] run tellraw @s [{"text":"[手术剪刀]","c
 tag @s remove ht.stop.hd
 function hardtrauma:core/recalc/bandage
 function hardtrauma:state/bleed/derive
+
+playsound minecraft:entity.sheep.shear player @s ~ ~ ~ 0.7 1.0

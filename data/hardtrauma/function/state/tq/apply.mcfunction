@@ -24,3 +24,5 @@ $tag @s add ht.tq.$(part)
 function hardtrauma:state/bleed/derive
 
 $tellraw @s [{"text":"[止血带]","color":"gold"},{"text":" $(name)","color":"gray"},{"text":"：已止住出血（该部位内出血每秒 +1，用剪刀解除）","color":"gray"}]
+
+playsound minecraft:item.armor.equip_leather player @s ~ ~ ~ 0.7 1.2

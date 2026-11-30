@@ -8,4 +8,6 @@ execute if entity @s[tag=ht.frac.lr] run return 0
 
 tag @s add ht.frac.lr
 function hardtrauma:core/recalc/frac
-tellraw @s [{"text":"[骨折]","color":"red"},{"text":" 右腿骨折了：移速、跳跃、抬腿全部降到三成，需要夹板固定","color":"gray"}]
+tellraw @s [{"text":"[骨折]","color":"red"},{"text":" 右腿骨折了：移动速度、跳跃、台阶高度全部降到三成，需要夹板固定","color":"gray"}]
+
+playsound minecraft:block.bone_block.break player @s ~ ~ ~ 0.8 0.8

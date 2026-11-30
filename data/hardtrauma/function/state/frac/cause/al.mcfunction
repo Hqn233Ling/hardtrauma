@@ -8,4 +8,6 @@ execute if entity @s[tag=ht.frac.al] run return 0
 
 tag @s add ht.frac.al
 function hardtrauma:core/recalc/frac
-tellraw @s [{"text":"[骨折]","color":"red"},{"text":" 左臂骨折了：攻速与触及降到三成，需要夹板固定","color":"gray"}]
+tellraw @s [{"text":"[骨折]","color":"red"},{"text":" 左臂骨折了：攻击速度与交互距离降到三成，需要夹板固定","color":"gray"}]
+
+playsound minecraft:block.bone_block.break player @s ~ ~ ~ 0.8 0.8

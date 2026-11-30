@@ -13,3 +13,5 @@ execute if score @s ht.ll.ibl matches ..0 run scoreboard players set @s ht.ll.ib
 function hardtrauma:state/bleed/derive
 function hardtrauma:core/recalc/effect
 tellraw @s [{"text":"[手术剪刀]","color":"gold"},{"text":" 左腿：已切开引流，内出血清零，撕裂伤 +60","color":"gray"}]
+
+playsound minecraft:entity.player.hurt player @s ~ ~ ~ 0.3 0.85

@@ -15,4 +15,6 @@ function hardtrauma:state/drug/morphine
 
 function hardtrauma:state/pain/recalc
 
-tellraw @s [{"text":"[吗啡]","color":"light_purple"},{"text":" 疼痛被压下去了，但手会发软、胃里发翻（成瘾 +25）","color":"gray"}]
+tellraw @s [{"text":"[吗啡]","color":"light_purple"},{"text":" 疼痛被压下去了，300 秒内还扛得住钝器；代价是成瘾 +40、手软与反胃","color":"gray"}]
+
+playsound minecraft:item.bottle.empty player @s ~ ~ ~ 0.5 0.8

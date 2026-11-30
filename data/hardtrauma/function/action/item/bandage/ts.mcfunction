@@ -12,3 +12,5 @@ tag @s add ht.stop.ts
 function hardtrauma:core/recalc/bandage
 function hardtrauma:state/bleed/derive
 tellraw @s [{"text":"[绷带]","color":"gold"},{"text":" 躯干：失血已停止、烧伤 −10，撕裂伤开始收口","color":"gray"}]
+
+playsound minecraft:block.wool.place player @s ~ ~ ~ 0.8 1.0

@@ -24,3 +24,5 @@ execute unless entity @s[tag=ht.hemo.hd] unless entity @s[tag=ht.hemo.ts] unless
 
 ## 该部位当秒恢复按残余撕裂伤派生（治疗方随后会自己再算一次，读到的是治疗后的值）
 function hardtrauma:state/bleed/derive
+
+playsound minecraft:item.armor.equip_leather player @s ~ ~ ~ 0.6 0.9

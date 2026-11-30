@@ -31,4 +31,4 @@ $execute if score @s ht.lr.$(kind) > #cap ht.cfg run scoreboard players operatio
 ## 立刻对账后果：生命上限、感染的反胃/中毒都在 recalc/effect 里（每秒一次的那份是兜底，不是唯一入口）
 function hardtrauma:core/recalc/effect
 
-$tellraw @s [{"text":"[全身]","color":"dark_red"},{"text":" $(label)","color":"gray"},{"text":"：六部位","color":"gray"},{"text":"$(stat)","color":"red"},{"text":" +$(amt)","color":"red"}]
+$tellraw @s [{"text":"[全身]","color":"dark_red"},{"text":" $(label)","color":"gray"},{"text":"：六处","color":"gray"},{"text":"$(stat)","color":"red"},{"text":" +$(amt)","color":"red"}]

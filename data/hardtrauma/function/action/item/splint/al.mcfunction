@@ -12,3 +12,5 @@ function hardtrauma:core/recalc/frac
 function hardtrauma:core/recalc/splint
 execute if entity @s[tag=ht.frac.al] run tellraw @s [{"text":"[夹板]","color":"gold"},{"text":" 左臂：夹板已固定，120 秒后骨折痊愈","color":"gray"}]
 execute unless entity @s[tag=ht.frac.al] run tellraw @s [{"text":"[夹板]","color":"gold"},{"text":" 左臂：夹板已固定（该部位没有骨折）","color":"gray"}]
+
+playsound minecraft:block.wood.place player @s ~ ~ ~ 0.8 1.0

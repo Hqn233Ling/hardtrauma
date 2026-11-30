@@ -11,3 +11,5 @@ $execute if entity @s[tag=hqn.active] run loot give @s loot $(kit)
 $clear @s minecraft:clock[minecraft:custom_data~{hardtrauma:"kit",kit:"$(kit)"}] 1
 execute if entity @s[tag=hqn.active] run tellraw @s [{"text":"[物资包]","color":"gold"},{"text":" 已拆开","color":"gray"}]
 execute unless entity @s[tag=hqn.active] run tellraw @s {"text":"[物资包] 总开关未开启，物资包已消耗（未拆出内容物）","color":"gray"}
+
+playsound minecraft:item.bundle.drop_contents player @s ~ ~ ~ 0.8 1.0

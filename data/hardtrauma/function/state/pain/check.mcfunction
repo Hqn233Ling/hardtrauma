@@ -19,3 +19,5 @@ execute if score #pain.need ht.const matches ..0 run return fail
 
 execute store result score #pain.roll ht.const run random value 1..100
 execute if score #pain.roll ht.const <= #pain.need ht.const run tag @s add ht.pain.fail
+
+execute if entity @s[tag=ht.pain.fail] run playsound minecraft:block.vault.insert_item_fail player @s ~ ~ ~ 0.5 0.8

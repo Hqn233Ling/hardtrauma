@@ -20,5 +20,8 @@ execute if score #room ht.const < #med.blood.heal ht.cfg run scoreboard players 
 
 effect give @s minecraft:instant_health 1 1 true
 
+## 溢出：补进去的血装不下、血压顶上来 —— 反胃，并把原因说清楚
+execute if score #over ht.const matches 1 run tellraw @s [{"text":"[血袋]","color":"dark_red"},{"text":" 血已经满了，补不进去 —— 反胃 15 秒","color":"gray"}]
+
 ## 溢出：15 秒反胃（时长属于「原版药水效果」，按约定硬编码）
 execute if score #over ht.const matches 1 run effect give @s minecraft:nausea 15 0 true
