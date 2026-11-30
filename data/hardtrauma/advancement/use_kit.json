@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:clock",
+          "components": {
+            "minecraft:use_cooldown": {
+              "seconds": 0.05,
+              "cooldown_group": "hardtrauma:kit"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:action/item/use_kit"
+  }
+}

@@ -15,6 +15,9 @@ scoreboard players add #grow ht.timer 1
 execute if score #grow ht.timer >= #grow.interval ht.cfg as @a[tag=hqn.active] run function hardtrauma:state/progress/grow
 execute if score #grow ht.timer >= #grow.interval ht.cfg run scoreboard players set #grow ht.timer 0
 
+## 止血带：生效部位每秒内出血 +1（放在 grow 之后，避免被 ×1.5 复利放大）
+execute as @a[tag=hqn.active] run function hardtrauma:state/tq/grow
+
 ## 骨折愈合计时：只有「骨折 + 夹板固定」同时成立的部位才会走表（先结算，下面重算才读到最新标签）
 function hardtrauma:state/frac/heal
 
@@ -29,6 +32,10 @@ execute as @a[tag=hqn.active] run function hardtrauma:state/effect/mend
 
 ## 疼痛值：每秒由 18 个伤情单元重算覆盖（放在各条退化之后，读到的是这一秒结算完的伤情）
 execute as @a[tag=hqn.active] run function hardtrauma:state/pain/recalc
+
+## 药物带来的疼痛减免：每秒向 0 靠拢 #med.pain.decay（正负方向都收）
+execute as @a[tag=hqn.active,scores={ht.pain.relief=1..}] run scoreboard players operation @s ht.pain.relief -= #med.pain.decay ht.cfg
+execute as @a[tag=hqn.active,scores={ht.pain.relief=..-1}] run scoreboard players operation @s ht.pain.relief += #med.pain.decay ht.cfg
 
 ## 成瘾值：每秒 >0 则 +2、<=0 则 -1，并结算抖视角与反胃 / 凋零
 execute as @a[tag=hqn.active] run function hardtrauma:state/addict/tick
@@ -50,6 +57,9 @@ execute as @a[scores={ht.hemostat.cd=1..}] run scoreboard players operation @s h
 
 ## 手术剪刀右键冷却递减
 execute as @a[scores={ht.scissors.cd=1..}] run scoreboard players operation @s ht.scissors.cd -= #cd.step ht.cfg
+
+## 自然生成：流浪商人出现时替换成随军药剂师（附近 64 格无药剂师才换）
+function hardtrauma:core/villager/trader_watch
 
 ## 伤口自愈：每 30 秒一次
 scoreboard players add #regen ht.timer 1

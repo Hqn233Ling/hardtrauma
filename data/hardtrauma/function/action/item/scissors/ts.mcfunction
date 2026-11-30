@@ -4,7 +4,7 @@
 ## 所以拆完该部位仍按残余撕裂伤流血（这正是「拆绷带」的代价）。
 ## 该部位若本来就没包扎，直接报错返回，不改任何状态。
 
-execute unless entity @s[tag=ht.stop.ts] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 躯干没有包扎","color":"gray"}]
+execute unless entity @s[tag=ht.stop.ts] unless entity @s[tag=ht.tq.ts] run return run tellraw @s [{"text":"[手术剪刀]","color":"red"},{"text":" 躯干没有包扎或止血带","color":"gray"}]
 
 ## 疼痛检定：疼痛越高越容易失手；失手时这一处什么都不拆，可以立刻重来
 function hardtrauma:state/pain/check
@@ -12,7 +12,7 @@ execute if entity @s[tag=ht.pain.fail] run return run tellraw @s [{"text":"[手�
 ## 处理该部位前先取下这一处的夹钳（只解这一处，其余部位照旧夹着，见 hemostat/release）
 function hardtrauma:state/hemostat/release {part:"ts",name:"躯干"}
 
+execute if entity @s[tag=ht.stop.ts] run tellraw @s [{"text":"[手术剪刀]","color":"gold"},{"text":" 躯干：绷带已拆除","color":"gray"}]
 tag @s remove ht.stop.ts
 function hardtrauma:core/recalc/bandage
 function hardtrauma:state/bleed/derive
-tellraw @s [{"text":"[手术剪刀]","color":"gold"},{"text":" 躯干：绷带已拆除","color":"gray"}]

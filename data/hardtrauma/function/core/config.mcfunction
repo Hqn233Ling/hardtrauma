@@ -131,6 +131,32 @@ scoreboard players set #cut.ibl ht.cfg 100
 ## 一次削掉六部位的感染
 scoreboard players set #herb.inf ht.cfg 10
 
+## ── 药物：吗啡 ──
+## 减痛量（成瘾 ≥ #med.morphine.half 时改用 #med.morphine.pain.half）、成瘾增量、缓慢/反胃时长（秒，硬编码在 effect 里）
+scoreboard players set #med.morphine.pain ht.cfg 80
+scoreboard players set #med.morphine.pain.half ht.cfg 45
+scoreboard players set #med.morphine.half ht.cfg 60
+scoreboard players set #med.morphine.addict ht.cfg 40
+
+## ── 药物：消毒剂 ──
+## 单部位感染降幅、以及刺激性疼痛（写进 ht.pain.relief 的负值）
+scoreboard players set #med.anti.inf ht.cfg 20
+scoreboard players set #med.anti.pain ht.cfg 15
+
+## ── 药物：血袋 ──
+## 一袋血的治疗量（点）。缺口小于它 = 这次输血会溢出 → 补完给反胃
+scoreboard players set #med.blood.heal ht.cfg 8
+
+## ── 药物：抗生素 ──
+## 六部位感染各降 N；成瘾 +M；用后虚弱 60 秒（时长硬编码在 effect 里）
+scoreboard players set #med.abx.inf ht.cfg 40
+scoreboard players set #med.abx.addict ht.cfg 5
+
+## ── 药物：疼痛减免的边界与衰减 ──
+## relief 上限 100（全减）、下限 -100（全加）；每秒向 0 靠拢 #med.pain.decay
+scoreboard players set #med.relief.min ht.cfg -100
+scoreboard players set #med.pain.decay ht.cfg 1
+
 ## ── 冷却递减步长（每秒 −#cd.step）──
 scoreboard players set #cd.step ht.cfg 1
 
@@ -146,6 +172,9 @@ scoreboard players set #frac.heal ht.cfg 1
 
 ## ── 止血钳 ──
 ## 任一轴位移超过 #hemo.tol 厘米（厘米整数）即解除全部夹持；#hemo.toln 是它的负值，用于区间比较
+## 止血带：生效部位每秒内出血 +1（0 会变成「无代价的止血」，不建议）
+scoreboard players set #med.tq.ibl ht.cfg 1
+
 scoreboard players set #hemo.tol ht.cfg 2
 scoreboard players set #hemo.toln ht.cfg -2
 

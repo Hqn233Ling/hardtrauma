@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "nether_star"
+  ],
+  "result": {
+    "id": "minecraft:book",
+    "count": 1,
+    "components": {
+      "minecraft:use_cooldown": {
+        "seconds": 0.05,
+        "cooldown_group": "hardtrauma:diagnostic"
+      },
+      "minecraft:item_name": {
+        "text": "诊断手册",
+        "color": "aqua"
+      },
+      "minecraft:consumable": {
+        "consume_seconds": 99999,
+        "animation": "none",
+        "has_consume_particles": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "右键读取自身医疗数据",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "enchantments": {
+        "infinity": 1
+      },
+      "custom_data": {
+        "hardtrauma": "diagnostic"
+      }
+    }
+  }
+}

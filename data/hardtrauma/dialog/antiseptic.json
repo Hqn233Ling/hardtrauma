@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "消毒剂 · 选择部位",
+    "color": "aqua"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "选一处涂上：该部位感染 −20。\n代价是疼痛 +15（约 15 秒消散），而且疼痛会降低你处理伤口时的成功率。",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": { "text": "头", "color": "yellow" },
+      "tooltip": { "text": "头：感染 −20，疼痛 +15", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.antiseptic.pick set 1" }
+    },
+    {
+      "label": { "text": "躯干", "color": "yellow" },
+      "tooltip": { "text": "躯干：感染 −20，疼痛 +15", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.antiseptic.pick set 2" }
+    },
+    {
+      "label": { "text": "左臂", "color": "yellow" },
+      "tooltip": { "text": "左臂：感染 −20，疼痛 +15", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.antiseptic.pick set 3" }
+    },
+    {
+      "label": { "text": "右臂", "color": "yellow" },
+      "tooltip": { "text": "右臂：感染 −20，疼痛 +15", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.antiseptic.pick set 4" }
+    },
+    {
+      "label": { "text": "左腿", "color": "yellow" },
+      "tooltip": { "text": "左腿：感染 −20，疼痛 +15", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.antiseptic.pick set 5" }
+    },
+    {
+      "label": { "text": "右腿", "color": "yellow" },
+      "tooltip": { "text": "右腿：感染 −20，疼痛 +15", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.antiseptic.pick set 6" }
+    }
+  ]
+}

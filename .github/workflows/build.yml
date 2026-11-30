@@ -35,3 +35,6 @@ jobs:
 
       - name: 数值配置引用
         run: node tools/check-balance.mjs --selftest
+
+      - name: 宏行规则
+        run: node tools/check-macros.mjs --selftest

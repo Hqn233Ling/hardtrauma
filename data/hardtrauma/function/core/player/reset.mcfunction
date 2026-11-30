@@ -91,6 +91,18 @@ tag @s remove ht.stop.ar
 tag @s remove ht.stop.ll
 tag @s remove ht.stop.lr
 
+## 止血带同理：死亡即解除，否则复活后还绑着
+tag @s remove ht.tq.hd
+tag @s remove ht.tq.ts
+tag @s remove ht.tq.al
+tag @s remove ht.tq.ar
+tag @s remove ht.tq.ll
+tag @s remove ht.tq.lr
+
+## 药物残留：疼痛减免归零（否则复活后还带着上一局的止痛）
+scoreboard players set @s ht.pain.relief 0
+scoreboard players set @s ht.antiseptic.pick 0
+
 scoreboard players set @s ht.cache.ibl -1
 scoreboard players set @s ht.cache.inf -1
 scoreboard players set @s ht.chain 0

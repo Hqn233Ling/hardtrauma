@@ -31,7 +31,14 @@ loot give @s loot hardtrauma:items/bandage
 | 草药 | `items/herb.json` | `recipe/herb.json` |
 | 手术剪刀 | `items/scissors.json` | `recipe/scissors.json` |
 | 夹板 | `items/splint.json` | `recipe/splint.json` |
-| 诊断手册 | `items/diagnostic.json` | 无（不通过合成获取） |
+| 止血钳 | `items/hemostat.json` | `recipe/hemostat.json`（铁锭 ×2 对角） |
+| 止血带 | `items/tourniquet.json` | `recipe/tourniquet.json`（皮革 + 线 ×2） |
+| 诊断手册 | `items/diagnostic.json` | `recipe/diagnostic.json`（下界之星） |
+| 金浆果 | `items/golden_berry.json` | `recipe/golden_berry.json` |
+| 消毒剂 | `items/antiseptic.json` | `recipe/antiseptic.json`（玻璃瓶 + 蜂蜜瓶） |
+| 吗啡 | `items/morphine.json` | 无（只能从村民购买） |
+| 血袋 | `items/blood_bag.json` | 无（只能从村民购买） |
+| 抗生素 | `items/antibiotic.json` | 无（只能从村民购买） |
 
 改动任一物品时，先改 `loot_table`，再同步 `recipe`。
 
@@ -75,16 +82,17 @@ node tools/check-unload-coverage.mjs
 
 ## 4. 例行检查
 
-改动数据包后跑这三条，均返回 0 才算通过：
+改动数据包后跑这五条，均返回 0 才算通过：
 
 ```bash
 node tools/check-item-sync.mjs        # 第 1 条：recipe 与 loot_table 副本一致
 node tools/check-unload-coverage.mjs  # 第 2 条：unload 清理覆盖所有创建点
 node tools/check-layers.mjs           # 分层契约（见第 5 条）
 node tools/check-balance.mjs          # 数值配置引用完整（见第 5 条）
+node tools/check-macros.mjs           # 宏行 `$` 规则（见第 6 条）
 ```
 
-三者只做静态扫描，不能替代进游戏实测。
+五者只做静态扫描，不能替代进游戏实测。
 
 ---
 
@@ -98,3 +106,59 @@ node tools/check-balance.mjs          # 数值配置引用完整（见第 5 条�
 4. **只读并显示** → `view/`。
 
 `node tools/check-layers.mjs --selftest` 会同时验规则本身的正反样例；改规则必须先跑它。
+
+---
+
+## 6. 宏行规则
+
+mcfunction 的宏只有两条规则，违反任何一条都是**整函数加载失败**，而且报错不指向具体行：
+
+| 规则 | 正确 | 错误 |
+| --- | --- | --- |
+| 以 `$` 开头的行**必须**含 `$(变量)` | `$give @s $(item) 1` | `$say hello` |
+| 含 `$(变量)` 的行**必须**以 `$` 开头 | `$say $(x)` | `say $(x)` |
+
+注释行（`##`）不受约束，可以在注释里随便写 `$`。
+
+由 `node tools/check-macros.mjs` 审查（自测 `--selftest`），它还会拦「未闭合的 `$(`」与「`$()` 空变量名」。
+
+**脚本查不到的一点**：宏变量必须在调用点传齐（`function … with entity|storage`），少传就是静默失败。新增宏函数时记得同步调用点。
+
+物资包就是按这套规则写的示例：`action/item/use_kit` 用 `with entity @s SelectedItem.components."minecraft:custom_data"` 把物品里的 `kit`（战利品表路径）喂给 `use_kit_macro`；物资包本体不含任何目标物品组件，所以加一种包不需要新文件。
+
+---
+
+## 7. 物资包与村民交易
+
+村民的 `Offers.Recipes[].sell` 必须内联完整物品组件，而真实组件已经在 `loot_table` 里。为了不产生第三份副本：
+
+- 村民只卖**物资包**：`minecraft:clock` + `item_model: bundle` + `custom_data{hardtrauma:"kit", kit:"<战利品表 id>"}`；
+- 物资包**不可合成**，也不在 `loot_table/items` 里留模板；
+- 召唤函数由 `tools/gen-medic-villager.mjs` 生成，改价 / 改货改脚本后重跑，**不要手改 `.mcfunction`**；
+- `node tools/check-item-sync.mjs` 会校验交易里出现的每个 `kit` 路径都真有对应战利品表。
+
+生成脚本一次产出四个函数（**都不要手改**）：
+
+| 文件 | 作用 |
+| --- | --- |
+| `core/villager/place_medic` | 裸召唤（在调用者位置） |
+| `action/villager/spawn_medic` | 管理员入口，32 格去重 |
+| `core/villager/convert_trader` | 把一名流浪商人替换成药剂师 |
+| `core/villager/trader_watch` | 每秒扫描：64 格内无药剂师时转换商人（自然生成入口） |
+
+---
+
+## 8. SNBT 与文本组件
+
+实体 NBT 里的文本组件**直接写复合标签，不要在外面套引号**：
+
+```mcfunction
+# 对
+summon minecraft:villager ~ ~ ~ {CustomName:{"text":"随军药剂师","color":"gold"}}
+
+# 错（把整个组件当成一个字符串）
+summon minecraft:villager ~ ~ ~ {CustomName:'{"text":"随军药剂师","color":"gold"}'}
+```
+
+套引号不会报错，但会变成「字符串形式的 JSON」，颜色之类全部失效、还容易在引号里二次转义出错。
+同理，物品侧的 `minecraft:item_name` / `minecraft:custom_name` 在组件语法里也是直接写复合标签（`{text:"…",color:"gold"}`），不要写成字符串。

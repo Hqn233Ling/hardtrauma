@@ -7,3 +7,7 @@
 loot give @s loot hardtrauma:items/intro_book
 
 tellraw @s [{"text":"[伤情手册]","color":"aqua"},{"text":" 已放入背包，右键翻开。","color":"gray"}]
+
+loot give @s loot hardtrauma:items/diagnostic
+
+tellraw @s [{"text":"[诊断手册]","color":"aqua"},{"text":" 已放入背包，右键翻开。","color":"gray"}]

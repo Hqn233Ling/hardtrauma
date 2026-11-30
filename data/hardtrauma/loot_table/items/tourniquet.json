@@ -1,0 +1,54 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:use_cooldown": {
+                  "seconds": 0.05,
+                  "cooldown_group": "hardtrauma:tourniquet"
+                },
+                "minecraft:item_name": {
+                  "text": "止血带",
+                  "color": "red"
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 1.5,
+                  "animation": "bow",
+                  "has_consume_particles": false,
+                  "sound": "block.wool.place"
+                },
+                "minecraft:lore": [
+                  {
+                    "text": "选部位：立刻止住该处出血（不需要检定）",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "该部位内出血每秒 +1，且不会自己解除",
+                    "color": "dark_gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "用剪刀解除；绷带 / 夹板 / 止血钳也会先解带",
+                    "color": "dark_gray",
+                    "italic": false
+                  }
+                ],
+                "custom_data": {
+                  "hardtrauma": "tourniquet"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

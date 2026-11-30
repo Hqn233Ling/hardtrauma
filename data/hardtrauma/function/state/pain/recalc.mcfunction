@@ -83,3 +83,10 @@ scoreboard players operation #sum ht.const += #pain.round ht.cfg
 scoreboard players operation @s ht.pain = #sum ht.const
 scoreboard players operation @s ht.pain /= #pain.div ht.cfg
 execute if score @s ht.pain > #cap ht.cfg run scoreboard players operation @s ht.pain = #cap ht.cfg
+
+## 药物修正：ht.pain.relief 正值 = 减痛（吗啡），负值 = 加痛（消毒剂的刺激）。
+## 每次 recalc 都从伤情重新算起，所以这里的相减是幂等的，重复调用不会叠加。
+## 该分数由 state/drug/* 写入、core/second 每秒向 0 衰减，死亡清零。
+scoreboard players operation @s ht.pain -= @s ht.pain.relief
+execute if score @s ht.pain matches ..-1 run scoreboard players set @s ht.pain 0
+execute if score @s ht.pain > #cap ht.cfg run scoreboard players operation @s ht.pain = #cap ht.cfg

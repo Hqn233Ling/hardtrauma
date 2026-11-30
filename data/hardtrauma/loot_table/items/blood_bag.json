@@ -1,0 +1,62 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:potion_contents": {
+                  "potion": "minecraft:water"
+                },
+                "minecraft:use_cooldown": {
+                  "seconds": 0.05,
+                  "cooldown_group": "hardtrauma:blood_bag"
+                },
+                "minecraft:item_name": {
+                  "text": "血袋",
+                  "color": "dark_red"
+                },
+                "minecraft:custom_name": {
+                  "text": "血袋",
+                  "color": "dark_red",
+                  "italic": false
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 2.0,
+                  "animation": "bow",
+                  "has_consume_particles": false,
+                  "sound": "entity.generic.drink"
+                },
+                "minecraft:lore": [
+                  {
+                    "text": "立刻回复 4 颗心的当前血量（瞬间治疗 II）",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "血量溢出时（缺口不足 4 颗心）补完会反胃 15 秒",
+                    "color": "dark_gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "不回上限、不治伤口；满血时喝只会换来反胃",
+                    "color": "dark_gray",
+                    "italic": false
+                  }
+                ],
+                "custom_data": {
+                  "hardtrauma": "blood_bag"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -70,6 +70,9 @@ for (const f of files) {
       if (m) {
         const k = r.key(m);
         const ks = typeof k === 'string' ? k : JSON.stringify(k);
+        // 宏里拼出来的名字（如 ht.tq.$(part)）无法静态展开：
+        // 展开后的逐个名字由 unload 里手写清理，这里跳过，避免永远 MISMATCH
+        if (ks.includes('$(')) continue;
         if (!created.has(r.kind)) created.set(r.kind, new Map());
         const bucket = created.get(r.kind);
         if (!bucket.has(ks)) bucket.set(ks, new Set());

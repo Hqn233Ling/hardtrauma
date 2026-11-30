@@ -6,9 +6,8 @@
 ##
 advancement revoke @s only hardtrauma:use_herb
 
-## 总开关：未开启时原样退还，不写任何身体数据
-execute unless entity @s[tag=hqn.active] run loot give @s loot hardtrauma:items/herb
-execute unless entity @s[tag=hqn.active] run tellraw @s {"text":"[伤情] 总开关未开启，道具已退还","color":"gray"}
+## 总开关：未开启时物品照常消耗、不生效，也不写任何身体数据（不退还）
+execute unless entity @s[tag=hqn.active] run tellraw @s {"text":"[伤情] 总开关未开启，物品已消耗（未生效）","color":"gray"}
 execute unless entity @s[tag=hqn.active] run return fail
 
 scoreboard players operation @s ht.hd.inf -= #herb.inf ht.cfg

@@ -57,10 +57,13 @@ scoreboard objectives remove ht.const
 scoreboard objectives remove ht.diag.cd
 scoreboard objectives remove ht.addict
 scoreboard objectives remove ht.pain
+scoreboard objectives remove ht.pain.relief
 scoreboard objectives remove ht.bandage.pick
 scoreboard objectives remove ht.scissors.pick
 scoreboard objectives remove ht.scissors.cut
 scoreboard objectives remove ht.hemostat.pick
+scoreboard objectives remove ht.tq.pick
+scoreboard objectives remove ht.antiseptic.pick
 scoreboard objectives remove ht.hemostat.cd
 scoreboard objectives remove ht.pos.x
 scoreboard objectives remove ht.pos.y
@@ -135,11 +138,17 @@ tag @e remove ht.pain.fail
 ## ---- 止血钳夹持标签（部位标签 + 汇总标签）----
 tag @e remove ht.hemo
 tag @e remove ht.hemo.hd
+tag @e remove ht.tq.hd
 tag @e remove ht.hemo.ts
+tag @e remove ht.tq.ts
 tag @e remove ht.hemo.al
+tag @e remove ht.tq.al
 tag @e remove ht.hemo.ar
+tag @e remove ht.tq.ar
 tag @e remove ht.hemo.ll
+tag @e remove ht.tq.ll
 tag @e remove ht.hemo.lr
+tag @e remove ht.tq.lr
 
 ## ---- 骨折标签（独立系统，按部位登记）----
 tag @e remove ht.frac.hd

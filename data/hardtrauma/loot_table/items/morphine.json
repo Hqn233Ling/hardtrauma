@@ -1,0 +1,62 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:potion_contents": {
+                  "potion": "minecraft:water"
+                },
+                "minecraft:use_cooldown": {
+                  "seconds": 0.05,
+                  "cooldown_group": "hardtrauma:morphine"
+                },
+                "minecraft:item_name": {
+                  "text": "吗啡",
+                  "color": "light_purple"
+                },
+                "minecraft:custom_name": {
+                  "text": "吗啡",
+                  "color": "light_purple",
+                  "italic": false
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 2.0,
+                  "animation": "bow",
+                  "has_consume_particles": false,
+                  "sound": "entity.generic.drink"
+                },
+                "minecraft:lore": [
+                  {
+                    "text": "注射：疼痛 −80（成瘾 ≥60 时只减 45），持续约 80 秒",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "副作用：成瘾 +40，30 秒缓慢 II 与反胃",
+                    "color": "dark_gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "不治任何伤口；可以连续使用，但成瘾会累积",
+                    "color": "dark_gray",
+                    "italic": false
+                  }
+                ],
+                "custom_data": {
+                  "hardtrauma": "morphine"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,10 @@
 //   B4 宏参数里传的 holder（amt:"#g.*"）也必须已定义
 //   B5 不得把比较运算写进 matches（`matches >=` 是非法语法，真踩过）
 //   B6 `scoreboard players operation` 后必须紧跟目标（@ 或 #），且一行不得出现两条 scoreboard 命令
+//   B7 同一个分数不得写「unless >= 下界 unless <= 上界」：那是「同时小于下界且大于上界」= 永远为假
+//      （止血钳的移动解除就栽在这里，写错后整条判定静默失效）
+//   B8 `if score X obj < 数值>` 是非法语法（比较必须两边都是分数），要用 `matches ..-1` / `matches 1..`
+//      写错同样会让「整个函数加载失败」
 //      （批量改写时真踩过：整行被拼成 `operation scoreboard players remove @s …`，服务端加载直接失败）
 //
 // 用法：
@@ -28,6 +32,10 @@ const WRITE = /scoreboard players (set|add|remove|operation) #([A-Za-z0-9_.]+) h
 const MACRO_ARG = /amt:"#([A-Za-z0-9_.]+)"/g;
 const BAD_MATCHES = /\bmatches\s*(>=|<=|>|<)/;
 // operation 的目标必须立刻出现（@ 选择器或 # 假玩家），否则就是把命令拼坏了
+const BAD_LITERAL_COMPARE = /execute (?:if|unless) score \S+ \S+ (?:<|>|<=|>=) -?\d+/;
+
+const BAD_INVERTED = /unless score (\S+) (\S+) >= \S+ \S+ unless score \1 \2 <= \S+/;
+
 const BAD_OPERATION = /scoreboard players operation (?!@|#)/;
 // 一行里出现两次 scoreboard players：几乎总是拼接事故
 const DOUBLE_SCOREBOARD = /scoreboard players/gi;
@@ -51,6 +59,8 @@ export function audit(defs, refs, writers, macroArgs, badLines = [], syntaxLines
     if (BAD_MATCHES.test(line)) problems.push(`[B5 matches 语法] ${where}: ${line}`);
   }
   for (const [line, where] of syntaxLines) {
+    if (BAD_INVERTED.test(line)) problems.push(`[B7 区间判断反了] ${where}: ${line}（应拆成 if < 下界 / if > 上界 两条）`);
+    if (BAD_LITERAL_COMPARE.test(line)) problems.push(`[B8 分数比较跟了字面量] ${where}: ${line}（改用 matches ..-1 / matches 1..）`);
     if (BAD_OPERATION.test(line)) problems.push(`[B6 operation 目标] ${where}: ${line}`);
     else if ((line.match(DOUBLE_SCOREBOARD) ?? []).length > 1) problems.push(`[B6 重复命令] ${where}: ${line}`);
   }
@@ -88,7 +98,9 @@ function collect() {
       if (w) writers.push([w[2], rel]);
       for (const m of t.matchAll(MACRO_ARG)) macroArgs.push([m[1], rel]);
       if (BAD_MATCHES.test(t)) badLines.push([t, rel]);
-      if (BAD_OPERATION.test(t) || (t.match(DOUBLE_SCOREBOARD) ?? []).length > 1) syntaxLines.push([t, rel]);
+      if (BAD_OPERATION.test(t) || BAD_INVERTED.test(t) || BAD_LITERAL_COMPARE.test(t) || (t.match(DOUBLE_SCOREBOARD) ?? []).length > 1) {
+        syntaxLines.push([t, rel]);
+      }
     }
   }
   return { defs, refs, writers, macroArgs, badLines, syntaxLines };
@@ -105,6 +117,15 @@ function selftest() {
     { defs: base, refs: [['a', 'x']], macroArgs: [['a', 'z']], expect: 0 },
     { defs: base, refs: [['a', 'x']], badLines: [['execute if score @s x matches >= #y ht.cfg', 'f']], expect: 1, want: 'B5' },
     { defs: base, refs: [['a', 'x']], badLines: [['execute if score @s x matches 1..3 run say ok', 'f']], expect: 0 },
+    // B7 正反例：这是唯一能匹配到的形态，正常的单边判断不该命中
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['execute unless score #d ht.const >= #lo ht.cfg unless score #d ht.const <= #hi ht.cfg run function f', 'f']], expect: 1, want: 'B7' },
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['execute if score #d ht.const < #lo ht.cfg run function f', 'f']], expect: 0 },
+
+    // B8 正反例：字面量比较必须报，matches 区间与分数对分数不报
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['execute if score @s ht.pain < 0 run scoreboard players set @s ht.pain 0', 'f']], expect: 1, want: 'B8' },
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['execute if score @s ht.pain matches ..-1 run function f', 'f']], expect: 0 },
+    { defs: base, refs: [['a', 'x']], syntaxLines: [['execute if score @s ht.pain >= #cap ht.cfg run function f', 'f']], expect: 0 },
+
     // B6 正反例
     { defs: base, refs: [['a', 'x']], syntaxLines: [['scoreboard players operation @s ht.x -= #a ht.cfg', 'f']], expect: 0 },
     { defs: base, refs: [['a', 'x']], syntaxLines: [['scoreboard players operation #tmp ht.const -= #a ht.cfg', 'f']], expect: 0 },

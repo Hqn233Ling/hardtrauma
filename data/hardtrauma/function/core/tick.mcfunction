@@ -18,6 +18,12 @@ execute as @a[tag=hqn.active,scores={ht.hemostat.pick=1..}] run function hardtra
 ## 止血钳夹持：每刻比对位置，一动就解除全部夹持
 execute as @a[tag=ht.hemo,tag=hqn.active] run function hardtrauma:state/hemostat/check
 
+## 止血带部位选择：同样由 dialog 按钮写 /trigger
+execute as @a[tag=hqn.active,scores={ht.tq.pick=1..}] run function hardtrauma:action/item/tourniquet/apply
+
+## 消毒剂部位选择：同样由 dialog 按钮写 /trigger
+execute as @a[tag=hqn.active,scores={ht.antiseptic.pick=1..}] run function hardtrauma:action/item/antiseptic/apply
+
 ## 夹板部位选择：同样由 dialog 按钮写 /trigger
 execute as @a[tag=hqn.active,scores={ht.splint.pick=1..}] run function hardtrauma:action/item/splint/apply
 

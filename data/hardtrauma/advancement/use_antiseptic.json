@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:potion",
+          "components": {
+            "minecraft:use_cooldown": {
+              "seconds": 0.05,
+              "cooldown_group": "hardtrauma:antiseptic"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hardtrauma:action/item/use_antiseptic"
+  }
+}

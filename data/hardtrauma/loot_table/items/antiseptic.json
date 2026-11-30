@@ -1,0 +1,57 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:potion_contents": {
+                  "potion": "minecraft:water"
+                },
+                "minecraft:use_cooldown": {
+                  "seconds": 0.05,
+                  "cooldown_group": "hardtrauma:antiseptic"
+                },
+                "minecraft:item_name": {
+                  "text": "消毒剂",
+                  "color": "aqua"
+                },
+                "minecraft:custom_name": {
+                  "text": "消毒剂",
+                  "color": "aqua",
+                  "italic": false
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 1.5,
+                  "animation": "bow",
+                  "has_consume_particles": false,
+                  "sound": "entity.generic.drink"
+                },
+                "minecraft:lore": [
+                  {
+                    "text": "选一处：该部位感染 −20",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "代价：疼痛 +15（酒精刺激，约 15 秒）",
+                    "color": "dark_gray",
+                    "italic": false
+                  }
+                ],
+                "custom_data": {
+                  "hardtrauma": "antiseptic"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

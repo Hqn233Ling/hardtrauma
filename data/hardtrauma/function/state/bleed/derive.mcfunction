@@ -12,36 +12,42 @@ scoreboard players operation @s ht.hd.bleed = @s ht.hd.lac
 scoreboard players operation @s ht.hd.bleed /= #bleed.div ht.cfg
 execute if entity @s[tag=ht.stop.hd] run scoreboard players set @s ht.hd.bleed 0
 execute if entity @s[tag=ht.hemo.hd] run scoreboard players set @s ht.hd.bleed 0
+execute if entity @s[tag=ht.tq.hd] run scoreboard players set @s ht.hd.bleed 0
 
 ## ── 躯干 ──
 scoreboard players operation @s ht.ts.bleed = @s ht.ts.lac
 scoreboard players operation @s ht.ts.bleed /= #bleed.div ht.cfg
 execute if entity @s[tag=ht.stop.ts] run scoreboard players set @s ht.ts.bleed 0
 execute if entity @s[tag=ht.hemo.ts] run scoreboard players set @s ht.ts.bleed 0
+execute if entity @s[tag=ht.tq.ts] run scoreboard players set @s ht.ts.bleed 0
 
 ## ── 左臂 ──
 scoreboard players operation @s ht.al.bleed = @s ht.al.lac
 scoreboard players operation @s ht.al.bleed /= #bleed.div ht.cfg
 execute if entity @s[tag=ht.stop.al] run scoreboard players set @s ht.al.bleed 0
 execute if entity @s[tag=ht.hemo.al] run scoreboard players set @s ht.al.bleed 0
+execute if entity @s[tag=ht.tq.al] run scoreboard players set @s ht.al.bleed 0
 
 ## ── 右臂 ──
 scoreboard players operation @s ht.ar.bleed = @s ht.ar.lac
 scoreboard players operation @s ht.ar.bleed /= #bleed.div ht.cfg
 execute if entity @s[tag=ht.stop.ar] run scoreboard players set @s ht.ar.bleed 0
 execute if entity @s[tag=ht.hemo.ar] run scoreboard players set @s ht.ar.bleed 0
+execute if entity @s[tag=ht.tq.ar] run scoreboard players set @s ht.ar.bleed 0
 
 ## ── 左腿 ──
 scoreboard players operation @s ht.ll.bleed = @s ht.ll.lac
 scoreboard players operation @s ht.ll.bleed /= #bleed.div ht.cfg
 execute if entity @s[tag=ht.stop.ll] run scoreboard players set @s ht.ll.bleed 0
 execute if entity @s[tag=ht.hemo.ll] run scoreboard players set @s ht.ll.bleed 0
+execute if entity @s[tag=ht.tq.ll] run scoreboard players set @s ht.ll.bleed 0
 
 ## ── 右腿 ──
 scoreboard players operation @s ht.lr.bleed = @s ht.lr.lac
 scoreboard players operation @s ht.lr.bleed /= #bleed.div ht.cfg
 execute if entity @s[tag=ht.stop.lr] run scoreboard players set @s ht.lr.bleed 0
 execute if entity @s[tag=ht.hemo.lr] run scoreboard players set @s ht.lr.bleed 0
+execute if entity @s[tag=ht.tq.lr] run scoreboard players set @s ht.lr.bleed 0
 
 ## ── 汇总：全局失血速率 ──
 scoreboard players set @s ht.bleed 0

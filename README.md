@@ -2,7 +2,7 @@
 
 面向 Minecraft Java 版的医疗与损伤数据包：六部位 × 三种伤型、失血、内出血、感染、骨折与急救物品。
 
-> **状态：P1–P3 已实现，疼痛已提前实现。** 受击致伤、失血派生、上限派生与伴随状态、绷带 / 手术剪刀（拆包扎 + 下蹲切割双窗口）/ 夹板 / 止血钳的部位选择弹窗、骨折与松脱、原版药水联动、诊断 HUD、疼痛值与疼痛检定均已可用；P4（抗生素、清创、手术、输血）与 P5 其余部分（休克、反馈层）未实现。细节见 [`doc/injury-system.md`](doc/injury-system.md)。
+> **状态：P1–P4 已实现（P5 未做）。** 受击致伤、失血派生、上限派生与伴随状态、绷带 / 手术剪刀 / 夹板 / 止血钳 / 止血带 / 消毒剂的部位选择弹窗、骨折与松脱、原版药水联动、诊断 HUD、疼痛与疼痛检定、药物系统（吗啡 / 抗生素 / 血袋 + 物资包 + 随军药剂师）均已可用；P5（休克、反馈层）未实现。细节见 [`doc/injury-system.md`](doc/injury-system.md)。
 
 > **版本线**
 > | 分支 | 游戏版本 | 数据包格式 | 状态 |
@@ -50,10 +50,10 @@ data/hardtrauma/predicate/effect/    药水在场判定（3 条）
 data/hardtrauma/predicate/player/    下蹲判定（1 条，剪刀切窗用）
 data/hardtrauma/damage_type/         失血伤害类型
 data/hardtrauma/loot_table/items/    物品权威定义（8 个）
-data/hardtrauma/recipe/              物品配方（6 个）
+data/hardtrauma/recipe/              物品配方（10 个：9 件道具 + 羊毛→线）
 data/minecraft/tags/                 挂载 core 的 load / tick / unload 与伤害类型标签
 doc/                                 设计规格、分层契约与实现约定
-tools/                               物品同步、卸载覆盖、分层规则、数值配置四个检查脚本
+tools/                               五个检查脚本 + 村民交易生成脚本（gen-medic-villager）
 ```
 
 分层契约与新增文件的落位规则见 [`doc/architecture.md`](doc/architecture.md)；机器检查为 `node tools/check-layers.mjs`。**所有记分板数值（严重度 / 概率 / 权重 / 阈值 / 间隔）只在 [`core/config.mcfunction`](data/hardtrauma/function/core/config.mcfunction) 写一次**，逻辑层只引用 `#名字 ht.cfg`，护栏为 `node tools/check-balance.mjs`（契约见 architecture.md §七）。
@@ -73,9 +73,10 @@ tools/                               物品同步、卸载覆盖、分层规则�
 - **伤害吸收**：带 `absorption` 的玩家不受钝器伤减益影响 —— 受击结算末尾立即清掉钝器修饰器，吸收期间每秒对账也不重挂；吸收消失后自动恢复。
 - **金浆果**：甜浆果 + 金粒（原型发光浆果）。食用给伤害吸收 I 300 秒并 ht.addict +80（封顶 100）；喝牛奶 ht.addict −50（原版牛奶同时清空全部效果）。
 - **疼痛**：`ht.pain` 取值 0 ~ 100，由 6 部位 × 3 伤型共 18 个伤情单元加权求和派生（部位权重与上限同一套，伤型 钝器 1 / 撕裂 2 / 烧伤 2，加权和 ÷250 上取整），每秒随伤口重算，不是累积量。疼痛越高越容易失手：手术剪刀的两套窗口（拆包扎、下蹲切割）都在选定部位后过一次检定，失败率 = 疼痛 ÷ 2（%），失手则这一处什么都不做，可以立刻重试。
+- **随军药剂师**：卖物资包与原版成品药水，物资包右键拆开才是真实道具。生成方式有两条：管理员 `/function hardtrauma:action/villager/spawn_medic`（32 格去重），或**流浪商人出现时自动替换**（以商人为中心 64 格内没有药剂师才换）。
 - **诊断**：`/function hardtrauma:view/debug/report` 或诊断手册，只读列出六部位读数、疼痛与当前状态。
 - **上手引导**：首次进入自动发一本《伤情手册》（14 页，tick 进度触发，只发一次），只讲伤情大致表现与各道具配方。
-- **个人总开关**：只有带玩家标签 `hqn.active` 的人参与状态计算（新玩家默认带上）。`tag @s remove hqn.active` 即冻结该玩家：伤情数据全部保留、属性修饰器一次性摘掉、不再新记伤、道具原样退还；`execute as <玩家> run function hardtrauma:core/player/on` 恢复。详见文档 §12。
+- **个人总开关**：只有带玩家标签 `hqn.active` 的人参与状态计算（新玩家默认带上）。`tag @s remove hqn.active` 即冻结该玩家：伤情数据全部保留、属性修饰器一次性摘掉、不再新记伤、用掉的道具**照常消耗但不生效**；`execute as <玩家> run function hardtrauma:core/player/on` 恢复。详见文档 §12。
 
 ## 调试入口
 

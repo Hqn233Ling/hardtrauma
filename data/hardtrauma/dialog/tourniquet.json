@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "止血带 · 选择部位",
+    "color": "red"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "立刻止住这一处的出血，不需要检定。\n但止血带不压制任何伤型：该部位内出血每秒 +1，而且不会自己解除。\n用手术剪刀解除；用绷带 / 夹板 / 止血钳处理该部位时也会先解带。",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": { "text": "头", "color": "yellow" },
+      "tooltip": { "text": "头：止住出血；内出血每秒 +1", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.tq.pick set 1" }
+    },
+    {
+      "label": { "text": "躯干", "color": "yellow" },
+      "tooltip": { "text": "躯干：止住出血；内出血每秒 +1", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.tq.pick set 2" }
+    },
+    {
+      "label": { "text": "左臂", "color": "yellow" },
+      "tooltip": { "text": "左臂：止住出血；内出血每秒 +1", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.tq.pick set 3" }
+    },
+    {
+      "label": { "text": "右臂", "color": "yellow" },
+      "tooltip": { "text": "右臂：止住出血；内出血每秒 +1", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.tq.pick set 4" }
+    },
+    {
+      "label": { "text": "左腿", "color": "yellow" },
+      "tooltip": { "text": "左腿：止住出血；内出血每秒 +1", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.tq.pick set 5" }
+    },
+    {
+      "label": { "text": "右腿", "color": "yellow" },
+      "tooltip": { "text": "右腿：止住出血；内出血每秒 +1", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "trigger ht.tq.pick set 6" }
+    }
+  ]
+}

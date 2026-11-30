@@ -6,14 +6,19 @@
 execute store result score #px ht.const run data get entity @s Pos[0] 100
 scoreboard players operation #d ht.const = #px ht.const
 scoreboard players operation #d ht.const -= @s ht.pos.x
-execute unless score #d ht.const >= #hemo.toln ht.cfg unless score #d ht.const <= #hemo.tol ht.cfg run function hardtrauma:state/hemostat/clear
+## 注意：判「超出区间」必须写两条单边判断。
+## 「unless A >= 下界 unless A <= 上界」等价于 A < 下界 且 A > 上界 —— 永远为假。
+execute if score #d ht.const < #hemo.toln ht.cfg run function hardtrauma:state/hemostat/clear
+execute if score #d ht.const > #hemo.tol ht.cfg run function hardtrauma:state/hemostat/clear
 
 execute store result score #py ht.const run data get entity @s Pos[1] 100
 scoreboard players operation #d ht.const = #py ht.const
 scoreboard players operation #d ht.const -= @s ht.pos.y
-execute unless score #d ht.const >= #hemo.toln ht.cfg unless score #d ht.const <= #hemo.tol ht.cfg run function hardtrauma:state/hemostat/clear
+execute if score #d ht.const < #hemo.toln ht.cfg run function hardtrauma:state/hemostat/clear
+execute if score #d ht.const > #hemo.tol ht.cfg run function hardtrauma:state/hemostat/clear
 
 execute store result score #pz ht.const run data get entity @s Pos[2] 100
 scoreboard players operation #d ht.const = #pz ht.const
 scoreboard players operation #d ht.const -= @s ht.pos.z
-execute unless score #d ht.const >= #hemo.toln ht.cfg unless score #d ht.const <= #hemo.tol ht.cfg run function hardtrauma:state/hemostat/clear
+execute if score #d ht.const < #hemo.toln ht.cfg run function hardtrauma:state/hemostat/clear
+execute if score #d ht.const > #hemo.tol ht.cfg run function hardtrauma:state/hemostat/clear

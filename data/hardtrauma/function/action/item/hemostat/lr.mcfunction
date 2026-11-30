@@ -7,6 +7,7 @@
 execute if entity @s[tag=ht.hemo.lr] run return run tellraw @s [{"text":"[止血钳]","color":"red"},{"text":" 右腿已经夹住了","color":"gray"}]
 
 execute unless entity @s[tag=ht.hemo] run function hardtrauma:state/hemostat/anchor
+tag @s remove ht.tq.lr
 tag @s add ht.hemo.lr
 function hardtrauma:state/bleed/derive
 tellraw @s [{"text":"[止血钳]","color":"gold"},{"text":" 右腿：已夹住","color":"gray"}]

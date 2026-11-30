@@ -98,6 +98,8 @@ scoreboard players add @a ht.addict 0
 ## 越高越容易让需要动手的操作失手（pain/check），目前用于手术剪刀
 ## 没有分数时会一条分支都不匹配，所以下面顺手给在线玩家建出 0 分
 scoreboard objectives add ht.pain dummy
+## ht.pain.relief：药物带来的疼痛修正（正值减痛、负值加痛），每秒向 0 衰减
+scoreboard objectives add ht.pain.relief dummy
 scoreboard players add @a ht.pain 0
 
 ## ── 绷带部位选择 ──
@@ -126,6 +128,10 @@ scoreboard objectives add ht.scissors.cd dummy
 ## ht.hemostat.pick 是 trigger 型（和绷带/剪刀各用各的），ht.hemostat.cd 挡「一直按着右键」
 ## ht.pos.x/y/z 记夹持瞬间的位置（厘米 = 坐标 ×100），每刻与当前位置比对，一动就解除全部夹持
 scoreboard objectives add ht.hemostat.pick trigger
+## ht.tq.pick 是止血带的部位选择（dialog 按钮 /trigger，权限 0）
+scoreboard objectives add ht.tq.pick trigger
+## ht.antiseptic.pick 是消毒剂的部位选择（dialog 按钮 /trigger，权限 0）
+scoreboard objectives add ht.antiseptic.pick trigger
 scoreboard objectives add ht.hemostat.cd dummy
 scoreboard objectives add ht.pos.x dummy
 scoreboard objectives add ht.pos.y dummy
