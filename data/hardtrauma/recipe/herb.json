@@ -2,7 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "#minecraft:flowers",
-    "#minecraft:flowers"
+    "#minecraft:flowers",
+    "minecraft:sugar"
   ],
   "result": {
     "id": "minecraft:slime_ball",
