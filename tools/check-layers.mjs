@@ -88,6 +88,16 @@ export function checkRecords(records, advancements) {
       }
     }
 
+    // L8 效果层无播报：state/<域>/effect* 是「可换人的纯效果」，不许出现文字与音效
+    //   效果与表现分离后，才能把 @s 换成目标（互相救治的前提）
+    if (/^state\/[^/]+\/effect(\.|_|$)/.test(id)) {
+      for (const c of cmds) {
+        if (/^\s*(tellraw|playsound)\b/.test(c) || /\btellraw\b|\bplaysound\b|\btitle @\S* actionbar\b/.test(c)) {
+          problems.push(`[L8 效果层播报] ${id}: ${c}`);
+        }
+      }
+    }
+
     // L5 记分项增删只允许 core 层
     if (layer !== 'core') {
       for (const c of cmds) {
@@ -191,6 +201,13 @@ function selftest() {
     [R('core/player/first_join', ['loot give @s loot hardtrauma:items/intro_book']), 'L4', false],
     [R('core/load', ['scoreboard objectives add ht.pain dummy']), 'L5', false],
     [R('state/x', ['function hardtrauma:state/bleed/derive']), 'L2', false],
+    // L8 效果层：必须报错 / 必须放行
+    [R('state/bandage/effect', ['tellraw @s {"text":"x"}']), 'L8', true],
+    [R('state/bandage/effect', ['playsound minecraft:block.wool.place player @s ~ ~ ~ 1 1']), 'L8', true],
+    [R('state/bandage/effect', ['execute as @a run title @s actionbar {"text":"x"}']), 'L8', true],
+    [R('state/bandage/effect', ['scoreboard players set @s ht.pain 0']), 'L8', false],
+    [R('state/bandage/effect', ['function hardtrauma:state/bleed/derive']), 'L8', false],
+    [R('state/tq/apply', ['tellraw @s {"text":"x"}']), 'L8', false],
   ];
   const advs = [
     ['ok.json', 'event/hurt/lac/upper/light'],

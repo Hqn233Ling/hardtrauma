@@ -3,6 +3,10 @@
 ## 累积：钝器伤 → 内出血，速率 = 该部位钝器严重度 / 10
 ##       烧伤 → 感染，速率 = 该部位烧伤严重度 / 10
 ##       撕裂 → 感染，速率 = 该部位撕裂严重度 / 20（影响较小）
+##       **但包扎中的部位（ht.stop.*）不计撕裂带来的感染** —— 绷带把创口隔开了：
+##       纱布挡着脏东西进不去，所以缠着绷带的地方只会因烧伤而感染。
+##       **但包扎中的部位（ht.stop.*）不计撕裂带来的感染** —— 绷带把创口隔开了：
+##       纱布挡着脏东西进不去，所以缠着绷带的地方只会因烧伤而感染。
 ## 消退：没有治疗手段时，各部位每分钟自然回落，避免永久不可逆
 ## 两条进度都封顶 100
 
@@ -37,42 +41,48 @@ scoreboard players operation #p ht.const /= #prog.burn.div ht.cfg
 scoreboard players operation @s ht.hd.inf += #p ht.const
 scoreboard players operation #p ht.const = @s ht.hd.lac
 scoreboard players operation #p ht.const /= #prog.lac.div ht.cfg
-scoreboard players operation @s ht.hd.inf += #p ht.const
+## 包扎中的部位不因撕裂伤感染（绷带把创口隔开）；烧伤那条不受影响
+execute unless entity @s[tag=ht.stop.hd] run scoreboard players operation @s ht.hd.inf += #p ht.const
 
 scoreboard players operation #p ht.const = @s ht.ts.burn
 scoreboard players operation #p ht.const /= #prog.burn.div ht.cfg
 scoreboard players operation @s ht.ts.inf += #p ht.const
 scoreboard players operation #p ht.const = @s ht.ts.lac
 scoreboard players operation #p ht.const /= #prog.lac.div ht.cfg
-scoreboard players operation @s ht.ts.inf += #p ht.const
+## 包扎中的部位不因撕裂伤感染（绷带把创口隔开）；烧伤那条不受影响
+execute unless entity @s[tag=ht.stop.ts] run scoreboard players operation @s ht.ts.inf += #p ht.const
 
 scoreboard players operation #p ht.const = @s ht.al.burn
 scoreboard players operation #p ht.const /= #prog.burn.div ht.cfg
 scoreboard players operation @s ht.al.inf += #p ht.const
 scoreboard players operation #p ht.const = @s ht.al.lac
 scoreboard players operation #p ht.const /= #prog.lac.div ht.cfg
-scoreboard players operation @s ht.al.inf += #p ht.const
+## 包扎中的部位不因撕裂伤感染（绷带把创口隔开）；烧伤那条不受影响
+execute unless entity @s[tag=ht.stop.al] run scoreboard players operation @s ht.al.inf += #p ht.const
 
 scoreboard players operation #p ht.const = @s ht.ar.burn
 scoreboard players operation #p ht.const /= #prog.burn.div ht.cfg
 scoreboard players operation @s ht.ar.inf += #p ht.const
 scoreboard players operation #p ht.const = @s ht.ar.lac
 scoreboard players operation #p ht.const /= #prog.lac.div ht.cfg
-scoreboard players operation @s ht.ar.inf += #p ht.const
+## 包扎中的部位不因撕裂伤感染（绷带把创口隔开）；烧伤那条不受影响
+execute unless entity @s[tag=ht.stop.ar] run scoreboard players operation @s ht.ar.inf += #p ht.const
 
 scoreboard players operation #p ht.const = @s ht.ll.burn
 scoreboard players operation #p ht.const /= #prog.burn.div ht.cfg
 scoreboard players operation @s ht.ll.inf += #p ht.const
 scoreboard players operation #p ht.const = @s ht.ll.lac
 scoreboard players operation #p ht.const /= #prog.lac.div ht.cfg
-scoreboard players operation @s ht.ll.inf += #p ht.const
+## 包扎中的部位不因撕裂伤感染（绷带把创口隔开）；烧伤那条不受影响
+execute unless entity @s[tag=ht.stop.ll] run scoreboard players operation @s ht.ll.inf += #p ht.const
 
 scoreboard players operation #p ht.const = @s ht.lr.burn
 scoreboard players operation #p ht.const /= #prog.burn.div ht.cfg
 scoreboard players operation @s ht.lr.inf += #p ht.const
 scoreboard players operation #p ht.const = @s ht.lr.lac
 scoreboard players operation #p ht.const /= #prog.lac.div ht.cfg
-scoreboard players operation @s ht.lr.inf += #p ht.const
+## 包扎中的部位不因撕裂伤感染（绷带把创口隔开）；烧伤那条不受影响
+execute unless entity @s[tag=ht.stop.lr] run scoreboard players operation @s ht.lr.inf += #p ht.const
 
 ## ── 封顶 100 ──
 execute if score @s ht.hd.ibl matches 101.. run scoreboard players set @s ht.hd.ibl 100

@@ -14,10 +14,17 @@ advancement revoke @s only hardtrauma:use_scissors
 ## 总开关：未开启时什么都不做（不弹窗、不写数据）
 execute unless entity @s[tag=hqn.active] run return fail
 
+## 操作中守卫：窗口开着时不再开新窗。
+## 原因：using_item 在「按着右键」期间每刻都触发，而窗口一开玩家往往松开蹲键，
+## 冷却一过就会走到「站立」分支，把切割窗口顶成拆除包扎窗口。
+execute if entity @s[tag=ht.busy] run return fail
+function hardtrauma:state/busy/open
+
 execute if score @s ht.scissors.cd matches 1.. run return fail
 scoreboard players operation @s ht.scissors.cd = #cd.scissors ht.cfg
 
 ## 下蹲：切割引流（内出血归零，撕裂伤 +60，先过疼痛检定）
+## （守卫与位置快照已在上面登记，两个窗口共享同一个 ht.busy）
 execute if predicate hardtrauma:player/sneaking run scoreboard players enable @s ht.scissors.cut
 execute if predicate hardtrauma:player/sneaking run dialog show @s hardtrauma:scissors_cut
 

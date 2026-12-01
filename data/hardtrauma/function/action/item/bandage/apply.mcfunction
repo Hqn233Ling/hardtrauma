@@ -14,3 +14,4 @@ execute if score @s ht.bandage.pick matches 5 run function hardtrauma:action/ite
 execute if score @s ht.bandage.pick matches 6 run function hardtrauma:action/item/bandage/lr
 
 scoreboard players set @s ht.bandage.pick 0
+function hardtrauma:state/busy/clear

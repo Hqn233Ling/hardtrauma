@@ -14,5 +14,5 @@ execute if score #tw.ok ht.const matches 0 run return fail
 
 ## 显示：用 extra 把动态文本挂在灰色父组件下强制继承颜色，
 ## 不依赖 nbt 组件自身是否支持 color（不同版本行为不一致，会掉成默认色）。
-execute as @e[tag=ht.tw.show,type=minecraft:player] run title @s actionbar {"text":"","color":"gray","italic":true,"extra":[{"nbt":"shown","storage":"hardtrauma:type"}]}
+function hardtrauma:state/typewriter/render with storage hardtrauma:type
 scoreboard players add #tw.n ht.const 1

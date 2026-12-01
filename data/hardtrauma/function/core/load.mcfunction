@@ -132,6 +132,11 @@ scoreboard objectives add ht.splint.pick trigger
 scoreboard objectives add ht.scissors.pick trigger
 scoreboard objectives add ht.scissors.cut trigger
 scoreboard objectives add ht.scissors.cd dummy
+## 操作中守卫：ht.busy.t 超时（秒）、ht.busy.x/y/z 开窗位置快照（×100）
+scoreboard objectives add ht.busy.t dummy
+scoreboard objectives add ht.busy.x dummy
+scoreboard objectives add ht.busy.y dummy
+scoreboard objectives add ht.busy.z dummy
 
 ## ── 止血钳：部位选择、右键冷却、夹持锚点 ──
 ## ht.hemostat.pick 是 trigger 型（和绷带/剪刀各用各的），ht.hemostat.cd 挡「一直按着右键」

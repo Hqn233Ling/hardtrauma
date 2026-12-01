@@ -10,6 +10,7 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:enchantment_glint_override": true,
                 "minecraft:potion_contents": {
                   "potion": "minecraft:water"
                 },
@@ -27,10 +28,10 @@
                   "italic": false
                 },
                 "minecraft:consumable": {
-                  "consume_seconds": 2.0,
+                  "consume_seconds": 2,
                   "animation": "bow",
                   "has_consume_particles": false,
-                  "sound": "entity.generic.drink"
+                  "sound": "minecraft:entity.generic.drink"
                 },
                 "minecraft:lore": [
                   {

@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:multi_action",
+  "title": { "text": "测试面板", "color": "aqua" },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "选一个类别。所有操作只影响自己，需要 op。",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": { "text": "发道具", "color": "green" },
+      "tooltip": { "text": "按类别发：包扎 / 拆解 / 药物", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "dialog show @s hardtrauma:debug_give" }
+    },
+    {
+      "label": { "text": "健康状态", "color": "red" },
+      "tooltip": { "text": "失血 / 内出血 / 感染 / 疼痛 / 濒死 / 清空", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "dialog show @s hardtrauma:debug_state" }
+    },
+    {
+      "label": { "text": "极端与成瘾", "color": "dark_red" },
+      "tooltip": { "text": "全拉满 / 戒断 / 成瘾归干净 / 回满血", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "dialog show @s hardtrauma:debug_extreme" }
+    },
+    {
+      "label": { "text": "查看诊断", "color": "aqua" },
+      "tooltip": { "text": "直接读自己的六部位数据（不消耗手册）", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:view/debug/report" }
+    }
+  ]
+}

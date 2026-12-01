@@ -14,3 +14,4 @@ execute if score @s ht.tq.pick matches 5 run function hardtrauma:state/tq/apply 
 execute if score @s ht.tq.pick matches 6 run function hardtrauma:state/tq/apply {part:"lr",name:"右腿"}
 
 scoreboard players set @s ht.tq.pick 0
+function hardtrauma:state/busy/clear

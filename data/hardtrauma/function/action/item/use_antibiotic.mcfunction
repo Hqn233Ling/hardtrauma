@@ -16,4 +16,3 @@ function hardtrauma:state/drug/antibiotic
 
 tellraw @s [{"text":"[抗生素]","color":"green"},{"text":" 六处感染各 −40，接下来 1 分钟你会很虚弱","color":"gray"}]
 
-playsound minecraft:item.bottle.fill player @s ~ ~ ~ 0.6 0.9

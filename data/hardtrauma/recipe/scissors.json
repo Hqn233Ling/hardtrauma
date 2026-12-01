@@ -12,6 +12,7 @@
     "id": "minecraft:iron_pickaxe",
     "count": 1,
     "components": {
+      "minecraft:enchantment_glint_override": true,
       "minecraft:use_cooldown": {
         "seconds": 0.05,
         "cooldown_group": "hardtrauma:scissors"
@@ -19,7 +20,7 @@
       "minecraft:item_name": {
         "text": "手术剪刀"
       },
-      "item_model": "shears",
+      "minecraft:item_model": "minecraft:shears",
       "minecraft:max_damage": 64,
       "minecraft:unbreakable": {},
       "minecraft:tool": {

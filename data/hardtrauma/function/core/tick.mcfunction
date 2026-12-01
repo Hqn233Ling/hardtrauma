@@ -27,6 +27,9 @@ execute as @a[tag=hqn.active,scores={ht.antiseptic.pick=1..}] run function hardt
 ## 夹板部位选择：同样由 dialog 按钮写 /trigger
 execute as @a[tag=hqn.active,scores={ht.splint.pick=1..}] run function hardtrauma:action/item/splint/apply
 
+## 操作中守卫：窗口开着时，人一动就强制关窗并摘标记
+execute as @a[tag=ht.busy] run function hardtrauma:state/busy/check
+
 ## 逐字显示：只有真的有人在「说话」时才推进（单实例，归属由 start 把关）
 scoreboard players add #tw.t ht.timer 1
 execute if score #tw.t ht.timer >= #tw.speed ht.cfg if entity @e[tag=ht.tw.show] run function hardtrauma:state/typewriter/step

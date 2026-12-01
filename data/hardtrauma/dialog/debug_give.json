@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:multi_action",
+  "title": { "text": "测试面板 · 发道具", "color": "green" },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": { "text": "每类都给够反复试的量。", "color": "gray" },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": { "text": "全套（一次给完）", "color": "green" },
+      "tooltip": { "text": "绷带/夹板/止血带各 3，草药/消毒剂/金浆果各 3，药各 2，剪刀/诊断各 1", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:action/debug/give_all" }
+    },
+    {
+      "label": { "text": "包扎类", "color": "white" },
+      "tooltip": { "text": "绷带 ×5 / 夹板 ×3 / 止血带 ×3", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:action/debug/give_wound" }
+    },
+    {
+      "label": { "text": "拆解类", "color": "gray" },
+      "tooltip": { "text": "止血钳 / 手术剪刀 / 诊断手册", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:action/debug/give_tool" }
+    },
+    {
+      "label": { "text": "药物类", "color": "light_purple" },
+      "tooltip": { "text": "草药 / 消毒剂 / 金浆果 / 吗啡 / 抗生素 / 血袋", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:action/debug/give_drug" }
+    },
+    {
+      "label": { "text": "返回", "color": "yellow" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "dialog show @s hardtrauma:debug" }
+    }
+  ]
+}

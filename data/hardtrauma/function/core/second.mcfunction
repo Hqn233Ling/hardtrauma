@@ -58,6 +58,10 @@ execute as @a[scores={ht.diag.cd=1..}] run scoreboard players operation @s ht.di
 ## 止血钳右键冷却递减
 execute as @a[scores={ht.hemostat.cd=1..}] run scoreboard players operation @s ht.hemostat.cd -= #cd.step ht.cfg
 
+## 操作中守卫超时（手滑按 Esc 又站着不动时兜底）
+execute as @a[tag=ht.busy,scores={ht.busy.t=1..}] run scoreboard players operation @s ht.busy.t -= #cd.step ht.cfg
+execute as @a[tag=ht.busy,scores={ht.busy.t=..0}] run function hardtrauma:state/busy/clear
+
 ## 手术剪刀右键冷却递减
 execute as @a[scores={ht.scissors.cd=1..}] run scoreboard players operation @s ht.scissors.cd -= #cd.step ht.cfg
 

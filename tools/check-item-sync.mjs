@@ -153,6 +153,25 @@ for (const id of kitIds) {
 }
 console.log(`物资包 ${kitIds.length} 种`);
 
+// 5) 组件补丁里**不要**写 use_remainder：它来自物品定义（item_definition），
+//    不是可打补丁的组件 —— 写了会被静默忽略（实测 item replace / loot set_components 都不生效，
+//    Item.components 里也不会出现）。药物喝完返还玻璃瓶是 potion 底物的默认行为，
+//    不需要任何声明；真要改返还物只能改物品定义或写函数。
+console.log('\n--- 余物（use_remainder）---');
+for (const it of lootItems.values()) {
+  if (Object.hasOwn(it.components ?? {}, 'minecraft:use_remainder') || Object.hasOwn(it.components ?? {}, '!minecraft:use_remainder')) {
+    warn(`items/${it.file} 写了 use_remainder，但它不可打补丁、会被静默忽略`);
+    console.log(`BAD       items/${it.file}`);
+  }
+}
+for (const r of recipes.values()) {
+  if (Object.hasOwn(r.components ?? {}, 'minecraft:use_remainder') || Object.hasOwn(r.components ?? {}, '!minecraft:use_remainder')) {
+    warn(`recipe/${r.file} 写了 use_remainder，但它不可打补丁、会被静默忽略`);
+    console.log(`BAD       recipe/${r.file}`);
+  }
+}
+console.log('余物检查完成（未写 = 走 potion 默认，喝完返还玻璃瓶）');
+
 console.log(`\n按文件名配对 ${pairs} 组；问题 ${problems.length} 个`);
 for (const p of problems) console.log(`  ! ${p}`);
 process.exit(problems.length === 0 ? 0 : 1);

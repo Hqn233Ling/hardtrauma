@@ -1,13 +1,14 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "minecraft:glass_bottle",
-    "minecraft:honey_bottle"
+    "minecraft:honey_bottle",
+    "minecraft:glowstone_dust"
   ],
   "result": {
     "id": "minecraft:potion",
     "count": 1,
     "components": {
+      "minecraft:enchantment_glint_override": true,
       "minecraft:potion_contents": {
         "potion": "minecraft:water"
       },
@@ -28,7 +29,7 @@
         "consume_seconds": 1.5,
         "animation": "bow",
         "has_consume_particles": false,
-        "sound": "entity.generic.drink"
+        "sound": "minecraft:item.bottle.empty"
       },
       "minecraft:lore": [
         {

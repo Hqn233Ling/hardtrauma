@@ -10,3 +10,4 @@ execute if score @s ht.antiseptic.pick matches 5 run function hardtrauma:state/d
 execute if score @s ht.antiseptic.pick matches 6 run function hardtrauma:state/drug/antiseptic {part:"lr",name:"右腿"}
 
 scoreboard players set @s ht.antiseptic.pick 0
+function hardtrauma:state/busy/clear

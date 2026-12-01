@@ -72,6 +72,10 @@ scoreboard objectives remove ht.pos.x
 scoreboard objectives remove ht.pos.y
 scoreboard objectives remove ht.pos.z
 scoreboard objectives remove ht.scissors.cd
+scoreboard objectives remove ht.busy.t
+scoreboard objectives remove ht.busy.x
+scoreboard objectives remove ht.busy.y
+scoreboard objectives remove ht.busy.z
 scoreboard objectives remove ht.ll.frac
 scoreboard objectives remove ht.lr.frac
 scoreboard objectives remove ht.al.frac
@@ -141,6 +145,7 @@ tag @a remove ht.fb.pulse
 tag @a remove ht.fb.breathe
 tag @e remove ht.loosen
 tag @a remove ht.tw.show
+tag @e remove ht.busy
 ## 逐字显示器的 storage（重载后从空开始，避免残留半句台词）
 data remove storage hardtrauma:type text
 data remove storage hardtrauma:type pending
@@ -149,6 +154,11 @@ data remove storage hardtrauma:voice lib
 data remove storage hardtrauma:voice arg
 data remove storage hardtrauma:type n
 data remove storage hardtrauma:type shown
+
+## 全身伤型的播报中转（event/global/add → say；每次触发都会覆盖，unload 时清掉）
+data remove storage hardtrauma:global n
+data remove storage hardtrauma:global label
+data remove storage hardtrauma:global stat
 
 ## ---- 止血钳夹持标签（部位标签 + 汇总标签）----
 tag @e remove ht.hemo

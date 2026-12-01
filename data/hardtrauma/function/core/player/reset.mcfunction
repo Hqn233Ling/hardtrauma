@@ -121,6 +121,8 @@ scoreboard players set @s ht.bandage.pick 0
 ## 手术剪刀 dialog 的临时选择值（冷却不必清，它只是个短计时）
 scoreboard players set @s ht.scissors.pick 0
 scoreboard players set @s ht.scissors.cut 0
+scoreboard players set @s ht.busy.t 0
+tag @s remove ht.busy
 scoreboard players set @s ht.hemostat.pick 0
 scoreboard players set @s ht.pos.x 0
 scoreboard players set @s ht.pos.y 0

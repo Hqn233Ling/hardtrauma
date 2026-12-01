@@ -39,6 +39,9 @@ const MACRO_ARG = /amt:"#([A-Za-z0-9_.]+)"/g;
 const BAD_MATCHES = /\bmatches\s*(>=|<=|>|<)/;
 // operation 的目标必须立刻出现（@ 选择器或 # 假玩家），否则就是把命令拼坏了
 const BAD_LITERAL_COMPARE = /execute (?:if|unless) score \S+ \S+ (?:<|>|<=|>=) -?\d+/;
+// B14 台词库里的文本会被宏拼进命令 JSON：不许出现 ASCII 双引号与反斜杠
+const VOICE_LIB = join(ROOT, 'data', 'hardtrauma', 'function', 'core', 'voice', 'library.mcfunction');
+
 const BAD_LOOSEN = /if score #roll ht\.const <= #p\.loosen ht\.cfg unless entity @s\[tag=ht\.(?:stop|splint)\./;
 
 const BAD_INVERTED = /unless score (\S+) (\S+) >= \S+ \S+ unless score \1 \2 <= \S+/;
@@ -160,6 +163,19 @@ function selftest() {
 }
 
 // B10：调度器里 as 但没 at 的调用，且被调函数用 ~ 定位
+function checkVoiceText() {
+  const problems = [];
+  if (!existsSync(VOICE_LIB)) return problems;
+  const src = readFileSync(VOICE_LIB, 'utf8');
+  for (const line of src.split('\n')) {
+    if (line.trimStart().startsWith('##') || !line.includes('set value')) continue;
+    if (/\\/.test(line)) problems.push('[B14 台词含反斜杠] ' + line.trim().slice(0, 90));
+    // 字符串里出现转义的双引号（\\"）就说明正文带了 ASCII 引号
+    if (/\\"/.test(line)) problems.push('[B14 台词含双引号] ' + line.trim().slice(0, 90));
+  }
+  return problems;
+}
+
 function checkSchedulerPos() {
   const problems = [];
   for (const id of ['core/tick', 'core/second']) {
@@ -185,7 +201,7 @@ function checkSchedulerPos() {
 if (process.argv.includes('--selftest') && !selftest()) process.exit(1);
 
 const { defs, refs, writers, macroArgs, badLines, syntaxLines } = collect();
-const problems = [...audit(defs, refs, writers, macroArgs, badLines, syntaxLines), ...checkSchedulerPos()];
+const problems = [...audit(defs, refs, writers, macroArgs, badLines, syntaxLines), ...checkSchedulerPos(), ...checkVoiceText()];
 console.log(
   `配置项 ${defs.size} 个，引用 ${refs.length} 处，宏传参 ${macroArgs.length} 处，`
   + `非法 matches ${badLines.length} 处，命令形态可疑 ${syntaxLines.length} 处`,

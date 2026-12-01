@@ -8,6 +8,10 @@ advancement revoke @s only hardtrauma:use_antiseptic
 execute unless entity @s[tag=hqn.active] run tellraw @s {"text":"[消毒剂] 总开关未开启，物品已消耗（未生效）","color":"gray"}
 execute unless entity @s[tag=hqn.active] run return fail
 
+## 操作中守卫：窗口开着就不开第二个（任何 dialog 物品都受这条约束）
+execute if entity @s[tag=ht.busy] run return fail
+function hardtrauma:state/busy/open
+
 scoreboard players enable @s ht.antiseptic.pick
 
 dialog show @s hardtrauma:antiseptic

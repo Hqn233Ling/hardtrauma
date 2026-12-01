@@ -35,7 +35,7 @@ loot give @s loot hardtrauma:items/bandage
 | 止血带 | `items/tourniquet.json` | `recipe/tourniquet.json`（皮革 + 线 ×2） |
 | 诊断手册 | `items/diagnostic.json` | `recipe/diagnostic.json`（下界之星） |
 | 金浆果 | `items/golden_berry.json` | `recipe/golden_berry.json` |
-| 消毒剂 | `items/antiseptic.json` | `recipe/antiseptic.json`（玻璃瓶 + 蜂蜜瓶） |
+| 消毒剂 | `items/antiseptic.json` | `recipe/antiseptic.json`（蜂蜜瓶 + 萤石粉） |
 | 吗啡 | `items/morphine.json` | 无（只能从村民购买） |
 | 血袋 | `items/blood_bag.json` | 无（只能从村民购买） |
 | 抗生素 | `items/antibiotic.json` | 无（只能从村民购买） |
@@ -184,6 +184,11 @@ execute as @s run function hardtrauma:state/typewriter/start
   否则文本里出现重复字（「啊啊啊」）时第二次切片值没变，会被误判成结束；
 - ⚠️ 推进必须门控在「有人正在说话」上（`if entity @a[tag=ht.tw.show]`），
   否则打字机在没有接收者时也会空转，外部手动调用会看到 `#tw.n` 每次跳 2；
+- **渲染方式**：不要用 `{"nbt":"shown","storage":…}` —— 它对 StringTag 按 SNBT 渲染，
+  会显示成「带引号的绿色值」，且颜色不受组件样式控制。
+  正确做法是宏替换后拼成普通 text 组件：
+  `$execute as @e[tag=ht.tw.show,type=minecraft:player] run title @s actionbar {"text":"$(shown)","color":"gray","italic":true}`
+  代价：台词不能含 ASCII 双引号或反斜杠（会破坏命令 JSON），由 `check-balance` 的 **B14** 拦。
 - **作用域与防串台**：同一时间只播一段。`start` 里先判归属 ——
   正在播别人的台词就整句丢弃（**pending 不提交，text 不会被覆盖**），正在播自己的才替换。
   这也是「必须先写 pending、由 start 提交」的原因：若调用方直接写 text，被拒的那句话已经把
@@ -214,13 +219,71 @@ execute as @s run function hardtrauma:state/typewriter/start
 | 剪刀拆包扎 | `entity.sheep.shear` |
 | 剪刀切开引流 | `entity.player.hurt`（低音量、低音高） |
 | 止血带 / 解带 | `item.armor.equip_leather` |
-| 消毒剂 / 吗啡 | `item.bottle.empty` |
-| 血袋 / 抗生素 | `item.bottle.fill` |
+| 吗啡（抽药液） | `item.bottle.fill` + 完成时 `entity.player.breath`（松一口气） |
+| 消毒剂（倒出来） | `item.bottle.empty` + 结算时 `block.wool.place`（棉球擦） |
+| 抗生素（吞药片） | `entity.generic.drink`（配水送服），不再加完成音 |
+| 血袋（输液） | `block.brewing_stand.brew` + 完成时 `entity.warden.heartbeat` 0.25/1.4（低音量，别盖过健康反馈的心跳） |
 | 拆物资包 | `item.bundle.drop_contents` |
 | 诊断手册 | `item.book.page_turn` |
 | 骨折 | `block.bone_block.break` |
 | 愈合 | `block.amethyst_block.chime` |
 | 施治失败（手抖） | `block.vault.insert_item_fail` |
+| 药物使用 | `consumable.sound`（给药方式）+ 函数里再补一个**不同的**完成音；两者重复会听起来像卡带 |
 | 松动 / 扯松 | `block.wool.break` / `block.wood.break`（**只在 `ht.loosen` 存在时响**） |
 
 文案约定：前缀用物品名（`[绷带]` 而不是 `[伤情]`）；负号统一 `−`（U+2212）；数量词统一「六处」「四颗心」；不要在提示里写死会变的数值（改了配置就会漂移），能不带数字就不带。
+
+---
+
+## 11. 交互 / 效果 / 表现 三层拆分（进行中）
+
+**目的**：把「谁被治疗」收敛到一处。效果函数只认 `@s`，换人 = 换执行者；
+这样加「互相救治」只需在交互层插一次执行者转换，效果与文案都不动。
+
+| 层 | 文件 | 允许 | 禁止 |
+| --- | --- | --- | --- |
+| 交互 | `action/item/<物品>/<部位>` | 守卫、调用效果与表现、目标解析 | 直接改伤情 |
+| 效果 | `state/<域>/effect*.mcfunction` | 分数 / 标签 / 属性 / 效果 / damage | **任何播报与音效**（L8 强制） |
+| 表现 | `view/<域>/say*.mcfunction` | tellraw / title / playsound / particle | 改状态（L1 强制） |
+
+已拆：**绷带**（`state/bandage/effect` + `view/bandage/say`，六个部位文件只剩两行调用）。
+待拆：夹板、剪刀（拆/切两套）、止血钳、止血带、消毒剂、吗啡、血袋。
+
+拆的时候**行为必须完全不变**：先只搬迁、不修逻辑，用盔甲架验证一次再提交。
+
+将来加「对他人施治」只改交互层：
+
+```mcfunction
+## 自用：目标 = 自己
+function hardtrauma:state/bandage/effect {part:"al",name:"左臂"}
+## 救别人：目标 = 配对出来的那个人
+execute as @a[tag=ht.treat.target] run function hardtrauma:state/bandage/effect {part:"al",name:"左臂"}
+```
+
+> **运维提示**：`/reload` 会重读函数、进度、战利品表，但**不会重读 dialog 注册表**——
+> 新增或改名 `data/<ns>/dialog/*.json` 之后必须重启服务端，否则 `dialog show` 会报
+> `Can't find element ... in registry 'minecraft:dialog'`。改已有 dialog 的内容则 reload 即可。
+
+### 物品外观约定（§1 补充）
+
+- **所有自定义物品都带 `minecraft:enchantment_glint_override: true`**（附魔光效），用来和同底物的原版物品区分；
+  例外：`intro_book`（成书加光效会被误认成附魔书）。
+- 底物与展示：
+  | 物品 | 底物 | 额外 |
+  | --- | --- | --- |
+  | 绷带 | paper | — |
+  | 夹板 | stick | — |
+  | 手术剪刀 | iron_pickaxe | — |
+  | 止血钳 | iron_ingot | **`item_model`: scissors**（和剪刀同款外观，靠名字区分） |
+  | 止血带 | leather | — |
+  | 草药 | slime_ball | — |
+  | 金浆果 | glow_berries | — |
+  | 诊断手册 | book | — |
+  | 消毒剂/吗啡/抗生素/血袋 | potion | 自带水和瓶 |
+  | 物资包 | clock | `item_model`: bundle |
+- **`use_remainder` 不可打补丁，别在模板里写它**：它来自物品定义（`item_definition`），
+  `loot_table` 的 `set_components` / 配方 `result.components` / `item replace` 都不会生效——
+  实测写了之后 `Item.components` 里根本不出现，且**没有任何报错**。
+  药物喝完返还玻璃瓶是 `potion` 底物的默认行为，不需要声明；要改返还物只能改物品定义或写函数。
+  `check-item-sync` 第 5 条会拦「写了 use_remainder」的模板。
+- 配方里的 `result.components` 必须与战利品表逐字段一致（`check-item-sync` 会比对），加组件时两处一起改。

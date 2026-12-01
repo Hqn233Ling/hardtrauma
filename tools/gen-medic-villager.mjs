@@ -50,6 +50,7 @@ const kitSell = (name, kit) =>
   `{id:"minecraft:clock",count:1,components:{` +
   `"minecraft:custom_data":{hardtrauma:"kit",kit:"${kit}"},` +
   `"minecraft:item_model":"minecraft:bundle",` +
+  `"minecraft:enchantment_glint_override":true,` +
   `"minecraft:use_cooldown":{seconds:0.05,cooldown_group:"hardtrauma:kit"},` +
   `"minecraft:consumable":{consume_seconds:0.05,animation:"none",has_consume_particles:false},` +
   `"minecraft:item_name":{text:"物资包·${name}",color:"gold"},` +

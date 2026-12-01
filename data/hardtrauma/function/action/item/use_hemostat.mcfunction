@@ -14,6 +14,10 @@ execute unless entity @s[tag=hqn.active] run return fail
 execute if score @s ht.hemostat.cd matches 1.. run return fail
 scoreboard players operation @s ht.hemostat.cd = #cd.hemostat ht.cfg
 
+## 操作中守卫：窗口开着就不开第二个（任何 dialog 物品都受这条约束）
+execute if entity @s[tag=ht.busy] run return fail
+function hardtrauma:state/busy/open
+
 scoreboard players enable @s ht.hemostat.pick
 
 dialog show @s hardtrauma:hemostat

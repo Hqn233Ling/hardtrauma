@@ -120,6 +120,11 @@ scoreboard players set #sec.ticks ht.cfg 20
 ## ── 道具 ──
 scoreboard players set #cd.hemostat ht.cfg 2
 scoreboard players set #cd.scissors ht.cfg 2
+## 「操作中」守卫：窗口开着时不许再开新窗；超时兜底（手滑按 Esc 又不动）
+scoreboard players set #busy.timeout ht.cfg 15
+## 位置变动阈值（厘米，位置快照放大 100 倍）：超过它就算「人走开了」
+scoreboard players set #busy.move ht.cfg 20
+scoreboard players set #busy.move.neg ht.cfg -20
 scoreboard players set #cd.diag ht.cfg 2
 ## 绷带削掉的烧伤值
 scoreboard players set #bandage.burn ht.cfg 10

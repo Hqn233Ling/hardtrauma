@@ -13,3 +13,4 @@ execute if score @s ht.scissors.pick matches 5 run function hardtrauma:action/it
 execute if score @s ht.scissors.pick matches 6 run function hardtrauma:action/item/scissors/lr
 
 scoreboard players set @s ht.scissors.pick 0
+function hardtrauma:state/busy/clear

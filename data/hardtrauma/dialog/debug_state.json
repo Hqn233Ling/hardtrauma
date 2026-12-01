@@ -1,0 +1,55 @@
+{
+  "type": "minecraft:multi_action",
+  "title": { "text": "测试面板 · 健康状态", "color": "red" },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": { "text": "每次切换前建议先点「清空」，读数才是干净的。", "color": "gray" },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": { "text": "清空（健康基线）", "color": "white" },
+      "tooltip": { "text": "六部位归零、回满血、标记与冷却全清", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:core/debug/clear" }
+    },
+    {
+      "label": { "text": "失血 12", "color": "red" },
+      "tooltip": { "text": "头部撕裂 60 → 心跳 2 秒一拍", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:core/debug/bleed" }
+    },
+    {
+      "label": { "text": "内出血 60", "color": "dark_red" },
+      "tooltip": { "text": "躯干内出血，生命上限被压低", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:core/debug/ibl" }
+    },
+    {
+      "label": { "text": "感染 50", "color": "green" },
+      "tooltip": { "text": "头部感染，可用草药或抗生素压", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:core/debug/inf" }
+    },
+    {
+      "label": { "text": "疼痛高", "color": "yellow" },
+      "tooltip": { "text": "左腿钝器 80，剪刀检定开始失手", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:core/debug/pain" }
+    },
+    {
+      "label": { "text": "濒死", "color": "dark_red" },
+      "tooltip": { "text": "失血 + 内出血 + 4 点血", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:core/debug/dying" }
+    },
+    {
+      "label": { "text": "返回", "color": "yellow" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "dialog show @s hardtrauma:debug" }
+    }
+  ]
+}

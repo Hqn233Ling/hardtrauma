@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:multi_action",
+  "title": { "text": "测试面板 · 极端与成瘾", "color": "dark_red" },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": { "text": "这页会把你压到极限，建议先清空再点。", "color": "gray" },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 1,
+  "actions": [
+    {
+      "label": { "text": "全拉满", "color": "red" },
+      "tooltip": { "text": "六部位伤情 100 + 血量 4，极限压测", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:core/debug/max" }
+    },
+    {
+      "label": { "text": "戒断 −30", "color": "light_purple" },
+      "tooltip": { "text": "成瘾 -30，触发戒断台词；-100 才是干净", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "function hardtrauma:core/debug/withdraw" }
+    },
+    {
+      "label": { "text": "成瘾归干净", "color": "green" },
+      "tooltip": { "text": "把成瘾设回 -100（稳定点），不再冒戒断台词", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "scoreboard players set @s ht.addict -100" }
+    },
+    {
+      "label": { "text": "回满血", "color": "aqua" },
+      "tooltip": { "text": "只补当前血量，不动伤情与上限", "color": "gray" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "effect give @s minecraft:instant_health 1 4 true" }
+    },
+    {
+      "label": { "text": "返回", "color": "yellow" },
+      "width": 300,
+      "action": { "type": "minecraft:run_command", "command": "dialog show @s hardtrauma:debug" }
+    }
+  ]
+}

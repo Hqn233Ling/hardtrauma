@@ -11,3 +11,4 @@ execute if score @s ht.splint.pick matches 3 run function hardtrauma:action/item
 execute if score @s ht.splint.pick matches 4 run function hardtrauma:action/item/splint/lr
 
 scoreboard players set @s ht.splint.pick 0
+function hardtrauma:state/busy/clear
