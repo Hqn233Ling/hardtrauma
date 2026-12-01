@@ -5,7 +5,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:iron_pickaxe",
+          "name": "minecraft:iron_axe",
           "modifier": [
             {
               "type": "minecraft:set_components",
@@ -21,12 +21,6 @@
                 "minecraft:item_model": "minecraft:shears",
                 "minecraft:max_damage": 64,
                 "minecraft:unbreakable": {},
-                "minecraft:tool": {
-                  "rules": [],
-                  "default_mining_speed": 1,
-                  "damage_per_block": 0,
-                  "can_destroy_blocks_in_creative": false
-                },
                 "minecraft:consumable": {
                   "consume_seconds": 99999,
                   "animation": "none",
@@ -51,7 +45,10 @@
                 ],
                 "minecraft:custom_data": {
                   "hardtrauma": "scissors"
-                }
+                },
+                "!minecraft:tool": {},
+                "!minecraft:weapon": {},
+                "minecraft:attribute_modifiers": []
               }
             }
           ]

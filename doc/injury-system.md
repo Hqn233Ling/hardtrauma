@@ -253,7 +253,7 @@ dialog 按钮里的命令受玩家权限限制，普通玩家不是 OP，按钮�
 
 ### 7.3 手术剪刀
 
-原型 `minecraft:iron_pickaxe`（借手持模型）：`max_damage 64` + `unbreakable`、`tool.rules` 置空且 `can_destroy_blocks_in_creative: false`（不能挖方块），`consumable` 的 `consume_seconds` 极大且 `animation: "none"`——右键只进入 `using_item`、永远吃不完。`using_item` 在 using 期间每刻都触发，所以配 2 秒冷却（`ht.scissors.cd`）＋每刻撤销进度，效果是「按一下开一次，按住也不抖」。
+原型 `minecraft:iron_axe`（借手持模型，`item_model` 用 `minecraft:shears`）：`max_damage 64` + `unbreakable`、`tool.rules` 置空且 `can_destroy_blocks_in_creative: false`（不能挖方块），`consumable` 的 `consume_seconds` 极大且 `animation: "none"`——右键只进入 `using_item`、永远吃不完。`using_item` 在 using 期间每刻都触发，所以配 2 秒冷却（`ht.scissors.cd`）＋每刻撤销进度，效果是「按一下开一次，按住也不抖」。
 
 疼痛检定：选定部位后先过一次疼痛检定（§7.6），失手则这一处什么都不拆。
 

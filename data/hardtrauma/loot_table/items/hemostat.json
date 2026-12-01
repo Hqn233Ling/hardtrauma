@@ -5,7 +5,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:iron_ingot",
+          "name": "minecraft:iron_axe",
           "modifier": [
             {
               "type": "minecraft:set_components",
@@ -39,7 +39,11 @@
                 ],
                 "custom_data": {
                   "hardtrauma": "hemostat"
-                }
+                },
+                "minecraft:unbreakable": {},
+                "!minecraft:tool": {},
+                "!minecraft:weapon": {},
+                "minecraft:attribute_modifiers": []
               }
             }
           ]

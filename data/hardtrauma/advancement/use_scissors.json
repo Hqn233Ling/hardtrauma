@@ -4,7 +4,7 @@
       "trigger": "minecraft:using_item",
       "conditions": {
         "item": {
-          "items": "minecraft:iron_pickaxe",
+          "items": "minecraft:iron_axe",
           "components": {
             "minecraft:use_cooldown": {
               "seconds": 0.05,

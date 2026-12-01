@@ -8,7 +8,7 @@
     "I": "minecraft:iron_ingot"
   },
   "result": {
-    "id": "minecraft:iron_ingot",
+    "id": "minecraft:iron_axe",
     "count": 1,
     "components": {
       "minecraft:enchantment_glint_override": true,
@@ -40,7 +40,11 @@
       ],
       "custom_data": {
         "hardtrauma": "hemostat"
-      }
+      },
+      "minecraft:unbreakable": {},
+      "!minecraft:tool": {},
+      "!minecraft:weapon": {},
+      "minecraft:attribute_modifiers": []
     }
   }
 }

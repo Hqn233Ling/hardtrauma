@@ -273,14 +273,19 @@ execute as @a[tag=ht.treat.target] run function hardtrauma:state/bandage/effect 
   | --- | --- | --- |
   | 绷带 | paper | — |
   | 夹板 | stick | — |
-  | 手术剪刀 | iron_pickaxe | — |
-  | 止血钳 | iron_ingot | **`item_model`: scissors**（和剪刀同款外观，靠名字区分） |
+  | 手术剪刀 | iron_axe | **`item_model`: shears**（原版没有 scissors 这个物品 id） |
+  | 止血钳 | iron_axe | **`item_model`: shears** + `unbreakable`（和剪刀同款外观，靠名字区分） |
   | 止血带 | leather | — |
   | 草药 | slime_ball | — |
   | 金浆果 | glow_berries | — |
   | 诊断手册 | book | — |
   | 消毒剂/吗啡/抗生素/血袋 | potion | 自带水和瓶 |
   | 物资包 | clock | `item_model`: bundle |
+
+**纯医疗工具**：剪刀与止血钳都写 `"!minecraft:tool": {}`、`"!minecraft:weapon": {}`、
+`"minecraft:attribute_modifiers": []` —— 删掉铁斧自带的挖掘与攻击属性，只保留右键使用。
+（`!组件名` 是补丁里的删除语法；`attribute_modifiers` 清空后就没有 +9 攻击力了。）
+
 - **`use_remainder` 不可打补丁，别在模板里写它**：它来自物品定义（`item_definition`），
   `loot_table` 的 `set_components` / 配方 `result.components` / `item replace` 都不会生效——
   实测写了之后 `Item.components` 里根本不出现，且**没有任何报错**。
